@@ -12,12 +12,17 @@ public class Vida : MonoBehaviour
     [SerializeField, Min(0f)] private float retrasoDestruccionAlMorir;
     [SerializeField] private bool conservarObjetoAlMorir;
 
+    [Header("Game Feel al Recibir Daño / Morir")]
+    [SerializeField] private AudioClip sfxGolpe;
+    [SerializeField] private AudioClip sfxMuerte;
+
     [Header("Eventos")]
     public UnityEvent AlRecibirDanio;
     public UnityEvent AlMorir;
 
     private int vidaActual;
     private ImpactoJugador impactoVisual;
+    private DeformacionImpacto deformacion;
     private Coroutine rutinaInvulnerable;
 
     public bool EsInvulnerable { get; private set; }
@@ -30,6 +35,7 @@ public class Vida : MonoBehaviour
         vidaActual = vidaMaxima;
         EsInvulnerable = false;
         TryGetComponent(out impactoVisual);
+        deformacion = GetComponentInChildren<DeformacionImpacto>();
 
         if (esJugador)
         {
@@ -63,6 +69,11 @@ public class Vida : MonoBehaviour
         vidaActual = Mathf.Max(0, vidaActual - cantidad);
         AlRecibirDanio?.Invoke();
 
+        if (deformacion != null)
+        {
+            deformacion.Deformar(1.25f, 0.75f);
+        }
+
         if (GestorLuz.Instancia != null)
         {
             if (esJugador) GestorLuz.Instancia.RegistrarDanioAlJugador();
@@ -73,6 +84,13 @@ public class Vida : MonoBehaviour
         {
             Morir();
             return;
+        }
+
+        if (GestorGameFeel.Instancia != null)
+        {
+            GestorGameFeel.Instancia.SacudirCamara(esJugador ? 0.55f : 0.2f);
+            GestorGameFeel.Instancia.AplicarHitStop(esJugador ? 0.06f : 0.03f);
+            GestorGameFeel.Instancia.ReproducirSFX(sfxGolpe, 1f, 0.12f);
         }
 
         if (esJugador && tiempoInvulnerabilidadDanio > 0f)
@@ -120,15 +138,19 @@ public class Vida : MonoBehaviour
     {
         AlMorir?.Invoke();
 
-        if (esJugador)
+        if (!esJugador)
         {
-            Debug.Log("Jugador murió");
-            Time.timeScale = 1f;
-            FadeManager.Instance.CargarEscena("GameOver");
-        }
-        else if (GestorLuz.Instancia != null)
-        {
-            GestorLuz.Instancia.RegistrarMuerteDeEnemigo();
+            if (GestorLuz.Instancia != null)
+            {
+                GestorLuz.Instancia.RegistrarMuerteDeEnemigo();
+            }
+
+            if (GestorGameFeel.Instancia != null)
+            {
+                GestorGameFeel.Instancia.SacudirCamara(0.35f);
+                GestorGameFeel.Instancia.AplicarHitStop(0.045f);
+                GestorGameFeel.Instancia.ReproducirSFX(sfxMuerte, 1f, 0.1f);
+            }
         }
 
         if (conservarObjetoAlMorir)

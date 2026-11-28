@@ -528,6 +528,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &104295630
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -125157,6 +125159,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &380693834
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -125602,6 +125606,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &544720336
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -127837,6 +127843,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &634996383
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -130554,6 +130562,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &828137158
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -133512,6 +133522,51 @@ Transform:
   m_Children:
   - {fileID: 1275431635}
   - {fileID: 192608601}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1634357992
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1634357994}
+  - component: {fileID: 1634357993}
+  m_Layer: 0
+  m_Name: estorGameFeel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1634357993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634357992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00c2b70a6253eba43a375066bf6d5c9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorGameFeel
+  fuenteSFX: {fileID: 0}
+--- !u!4 &1634357994
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634357992}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 20.68297, y: 23.12952, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1664064890
@@ -153980,6 +154035,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &1940508731
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -154413,6 +154470,8 @@ MonoBehaviour:
   duracionBajada: 0.16
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
+  sfxCerrar: {fileID: 0}
+  sfxAbrir: {fileID: 0}
 --- !u!61 &2061266695
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -160502,3 +160561,4 @@ SceneRoots:
   - {fileID: 1371918687}
   - {fileID: 1416394482}
   - {fileID: 2033300632}
+  - {fileID: 1634357994}

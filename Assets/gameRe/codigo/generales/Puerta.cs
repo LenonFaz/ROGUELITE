@@ -35,6 +35,10 @@ public class Puerta : MonoBehaviour
     [SerializeField] private bool desvanecerAlSubir = true;
     [SerializeField, Range(0f, 1f)] private float alphaCuandoAbierta = 0f;
 
+    [Header("Game Feel")]
+    [SerializeField] private AudioClip sfxCerrar;
+    [SerializeField] private AudioClip sfxAbrir;
+
     private Collider2D colPuerta;
     private Vector3 posLocalCerrada;
     private Vector3 posLocalAbierta;
@@ -118,6 +122,7 @@ public class Puerta : MonoBehaviour
         if (colPuerta != null) colPuerta.enabled = false;
 
         ReproducirClipOrientacion(true);
+        GestorGameFeel.Instancia?.ReproducirSFX(sfxAbrir, 0.9f, 0.08f);
 
         if (!gameObject.activeInHierarchy)
         {
@@ -257,6 +262,12 @@ public class Puerta : MonoBehaviour
             Color c = spritePuerta.color;
             c.a = 1f;
             spritePuerta.color = c;
+        }
+
+        if (GestorGameFeel.Instancia != null)
+        {
+            GestorGameFeel.Instancia.SacudirCamara(0.3f);
+            GestorGameFeel.Instancia.ReproducirSFX(sfxCerrar, 1f, 0.08f);
         }
 
         float tRebote = 0f;
