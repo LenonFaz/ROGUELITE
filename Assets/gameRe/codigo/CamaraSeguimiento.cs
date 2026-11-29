@@ -1,189 +1,152 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Camera))]
-[DefaultExecutionOrder(200)]
 public class CamaraSeguimiento : MonoBehaviour
 {
     public static CamaraSeguimiento Instancia { get; private set; }
 
-    [Header("Objetivo y Seguimiento")]
+    [Header("Seguimiento")]
     [SerializeField] private Transform objetivo;
-    [SerializeField, Min(0.01f)] private float tiempoSuavizadoPosicion = 0.15f;
-    [SerializeField] private Vector2 offset;
+    [SerializeField, Min(0.1f)] private float velocidadSeguimiento = 8f;
+    [SerializeField] private Vector3 offset = new Vector3(0f, 0f, -10f);
 
-    [Header("Límites de Cámara (Polygon / Collider de Sala)")]
-    [SerializeField] private Collider2D limitesActuales;
-    [SerializeField, Min(0f)] private float margenBorde;
-
-    [Header("Zoom Dinámico por Sala")]
-    [SerializeField] private bool ajustarZoomASala = true;
+    [Header("Zoom de Sala e Impactos")]
     [SerializeField, Min(1f)] private float zoomPorDefecto = 5f;
-    [SerializeField, Min(1f)] private float zoomMinimo = 3.5f;
-    [SerializeField, Min(1f)] private float zoomMaximo = 12f;
-    [SerializeField, Min(0.01f)] private float tiempoSuavizadoZoom = 0.25f;
+    [SerializeField, Min(0.1f)] private float velocidadZoom = 5f;
+    [SerializeField, Min(1f)] private float velocidadRecuperacionPunchZoom = 8f;
 
     private Camera cam;
-    private Vector3 velocidadPosRef;
-    private float velocidadZoomRef;
+    private Collider2D limitesActuales;
     private float zoomObjetivo;
-    private float zInicial;
-    private bool usarZoomEnSalaActual;
+    private float offsetPunchZoom;
+    private Vector3 posBase;
+    private bool posicionInicializada;
 
     void Awake()
     {
-        if (Instancia == null) Instancia = this;
-        else
+        Instancia = this;
+        TryGetComponent(out cam);
+
+        if (cam != null && cam.orthographic)
         {
-            Destroy(this);
-            return;
+            zoomPorDefecto = cam.orthographicSize;
         }
 
-        TryGetComponent(out cam);
-        cam.orthographic = true;
-        zInicial = transform.position.z;
-
-        if (zoomPorDefecto <= 0f) zoomPorDefecto = cam.orthographicSize;
         zoomObjetivo = zoomPorDefecto;
-        usarZoomEnSalaActual = ajustarZoomASala;
+        posBase = transform.position;
     }
 
     void Start()
     {
-        if (!objetivo)
-        {
-            if (Jugador.Instancia != null) objetivo = Jugador.Instancia.transform;
-            else
-            {
-                GameObject p = GameObject.FindGameObjectWithTag("Player");
-                if (p) objetivo = p.transform;
-            }
-        }
+        BuscarObjetivo();
 
-        if (objetivo)
+        if (objetivo != null)
         {
-            Vector3 posInicial = CalcularPosicionConLimites((Vector2)objetivo.position + offset);
-            transform.position = new Vector3(posInicial.x, posInicial.y, zInicial);
+            posBase = CalcularPosicionConLimites(objetivo.position + offset);
+            transform.position = posBase;
+            posicionInicializada = true;
         }
     }
 
-    void LateUpdate()
+    private void BuscarObjetivo()
     {
-        if (!objetivo)
-        {
-            if (Jugador.Instancia != null) objetivo = Jugador.Instancia.transform;
-            else return;
-        }
+        if (objetivo != null) return;
 
-        ActualizarZoom();
-        ActualizarPosicion();
+        if (Jugador.Instancia != null)
+        {
+            objetivo = Jugador.Instancia.transform;
+        }
+        else
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) objetivo = p.transform;
+        }
     }
 
-    private void ActualizarZoom()
+    public void EstablecerLimitesSala(Collider2D nuevosLimites, bool ajustarZoom = false, float zoomPersonalizado = 0f)
     {
-        if (limitesActuales != null && ajustarZoomASala && usarZoomEnSalaActual)
+        limitesActuales = nuevosLimites;
+
+        if (ajustarZoom)
         {
-            Bounds b = limitesActuales.bounds;
-            float anchoSala = Mathf.Max(0.1f, b.size.x - margenBorde * 2f);
-            float altoSala = Mathf.Max(0.1f, b.size.y - margenBorde * 2f);
-
-            float zoomNecesarioAlto = altoSala * 0.5f;
-            float zoomNecesarioAncho = (anchoSala * 0.5f) / Mathf.Max(0.1f, cam.aspect);
-
-            float zoomParaEncuadrar = Mathf.Min(zoomNecesarioAlto, zoomNecesarioAncho);
-            zoomObjetivo = Mathf.Clamp(zoomParaEncuadrar, zoomMinimo, zoomMaximo);
+            zoomObjetivo = zoomPersonalizado > 0f ? zoomPersonalizado : zoomPorDefecto;
         }
         else
         {
             zoomObjetivo = zoomPorDefecto;
         }
-
-        cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoomObjetivo, ref velocidadZoomRef, tiempoSuavizadoZoom);
     }
 
-    private void ActualizarPosicion()
+    public void LimpiarLimitesSala()
     {
-        Vector2 posDeseada = (Vector2)objetivo.position + offset;
-        Vector3 posLimitada = CalcularPosicionConLimites(posDeseada);
-        posLimitada.z = zInicial;
-
-        transform.position = Vector3.SmoothDamp(transform.position, posLimitada, ref velocidadPosRef, tiempoSuavizadoPosicion);
+        limitesActuales = null;
+        zoomObjetivo = zoomPorDefecto;
     }
 
-    private Vector3 CalcularPosicionConLimites(Vector2 posDeseada)
+    public void AplicarPunchZoom(float cantidadAcercamiento, float velocidadRecuperacion = -1f)
     {
-        if (limitesActuales == null)
+        offsetPunchZoom = -Mathf.Abs(cantidadAcercamiento);
+        if (velocidadRecuperacion > 0f)
         {
-            return new Vector3(posDeseada.x, posDeseada.y, zInicial);
+            velocidadRecuperacionPunchZoom = velocidadRecuperacion;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (objetivo == null)
+        {
+            BuscarObjetivo();
+            if (objetivo == null) return;
+        }
+
+        if (cam != null && cam.orthographic)
+        {
+            offsetPunchZoom = Mathf.Lerp(offsetPunchZoom, 0f, velocidadRecuperacionPunchZoom * Time.deltaTime);
+            float zoomBaseActual = Mathf.Lerp(cam.orthographicSize - offsetPunchZoom, zoomObjetivo, velocidadZoom * Time.deltaTime);
+            cam.orthographicSize = Mathf.Max(0.5f, zoomBaseActual + offsetPunchZoom);
+        }
+
+        Vector3 destino = CalcularPosicionConLimites(objetivo.position + offset);
+
+        if (!posicionInicializada)
+        {
+            posBase = destino;
+            posicionInicializada = true;
+        }
+        else
+        {
+            posBase = Vector3.Lerp(posBase, destino, velocidadSeguimiento * Time.deltaTime);
+        }
+
+        Vector3 offsetShake = GestorGameFeel.Instancia != null
+            ? GestorGameFeel.Instancia.OffsetSacudidaActual
+            : Vector3.zero;
+
+        transform.position = posBase + offsetShake;
+    }
+
+    private Vector3 CalcularPosicionConLimites(Vector3 posDeseada)
+    {
+        posDeseada.z = offset.z;
+
+        if (limitesActuales == null || cam == null || !cam.orthographic)
+        {
+            return posDeseada;
         }
 
         Bounds b = limitesActuales.bounds;
-        float altoCam = cam.orthographicSize + margenBorde;
-        float anchoCam = cam.orthographicSize * cam.aspect + margenBorde;
+        float mitadAlto = cam.orthographicSize;
+        float mitadAncho = mitadAlto * cam.aspect;
 
-        float minX = b.min.x + anchoCam;
-        float maxX = b.max.x - anchoCam;
-        float minY = b.min.y + altoCam;
-        float maxY = b.max.y - altoCam;
+        float minX = b.min.x + mitadAncho;
+        float maxX = b.max.x - mitadAncho;
+        float minY = b.min.y + mitadAlto;
+        float maxY = b.max.y - mitadAlto;
 
-        float x = minX <= maxX ? Mathf.Clamp(posDeseada.x, minX, maxX) : b.center.x;
-        float y = minY <= maxY ? Mathf.Clamp(posDeseada.y, minY, maxY) : b.center.y;
-        Vector2 centro = new Vector2(x, y);
+        posDeseada.x = minX > maxX ? b.center.x : Mathf.Clamp(posDeseada.x, minX, maxX);
+        posDeseada.y = minY > maxY ? b.center.y : Mathf.Clamp(posDeseada.y, minY, maxY);
 
-        if (limitesActuales is PolygonCollider2D || limitesActuales is CompositeCollider2D)
-        {
-            Vector2 halfSize = new Vector2(
-                Mathf.Min(anchoCam, b.extents.x * 0.9f),
-                Mathf.Min(altoCam, b.extents.y * 0.9f)
-            );
-
-            Vector2[] offsetsEsquinas =
-            {
-                new Vector2(-halfSize.x, -halfSize.y),
-                new Vector2(-halfSize.x,  halfSize.y),
-                new Vector2( halfSize.x, -halfSize.y),
-                new Vector2( halfSize.x,  halfSize.y)
-            };
-
-            for (int iter = 0; iter < 2; iter++)
-            {
-                for (int i = 0; i < 4; i++)
-                {
-                    Vector2 esquina = centro + offsetsEsquinas[i];
-                    if (!limitesActuales.OverlapPoint(esquina))
-                    {
-                        Vector2 puntoEnBorde = limitesActuales.ClosestPoint(esquina);
-                        centro += (puntoEnBorde - esquina);
-                    }
-                }
-            }
-
-            if (!limitesActuales.OverlapPoint(centro))
-            {
-                centro = limitesActuales.ClosestPoint(centro);
-            }
-        }
-
-        return new Vector3(centro.x, centro.y, zInicial);
-    }
-
-    public void EstablecerLimitesSala(Collider2D nuevosLimites, bool permitirZoomAutomatico = true, float zoomForzado = 0f)
-    {
-        limitesActuales = nuevosLimites;
-        usarZoomEnSalaActual = permitirZoomAutomatico;
-
-        if (zoomForzado > 0f)
-        {
-            usarZoomEnSalaActual = false;
-            zoomPorDefecto = zoomForzado;
-        }
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        if (limitesActuales == null) return;
-
-        Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.5f);
-        Bounds b = limitesActuales.bounds;
-        Gizmos.DrawWireCube(b.center, b.size - new Vector3(margenBorde * 2f, margenBorde * 2f, 0f));
+        return posDeseada;
     }
 }

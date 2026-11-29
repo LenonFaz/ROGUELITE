@@ -12,9 +12,16 @@ public class Vida : MonoBehaviour
     [SerializeField, Min(0f)] private float retrasoDestruccionAlMorir;
     [SerializeField] private bool conservarObjetoAlMorir;
 
-    [Header("Game Feel al Recibir Daño / Morir")]
-    [SerializeField] private AudioClip sfxGolpe;
-    [SerializeField] private AudioClip sfxMuerte;
+    [Header("Destello Blanco al Golpear")]
+    [SerializeField] private Color colorDestelloGolpe = Color.white;
+    [SerializeField, Min(0.02f)] private float duracionDestelloEnemigo = 0.5f;
+    [SerializeField, Min(0.02f)] private float duracionDestelloJugador = 0.09f;
+
+    [Header("Chorro de Sangre (Enemigos)")]
+    [SerializeField] private Color colorSangre = new Color(0.78f, 0.06f, 0.1f, 1f);
+    [SerializeField, Min(1)] private int cantidadParticulasGolpe = 14;
+    [SerializeField, Min(1)] private int cantidadParticulasMuerte = 24;
+    [SerializeField, Min(0.2f)] private float fuerzaChorroSangre = 1f;
 
     [Header("Eventos")]
     public UnityEvent AlRecibirDanio;
@@ -23,7 +30,14 @@ public class Vida : MonoBehaviour
     private int vidaActual;
     private ImpactoJugador impactoVisual;
     private DeformacionImpacto deformacion;
+    private SpriteRenderer spriteRenderer;
+    private Material materialOriginalSprite;
+    private Color colorOriginalSprite = Color.white;
+    private Vector2 ultimaDireccionImpacto;
     private Coroutine rutinaInvulnerable;
+    private Coroutine rutinaDestello;
+
+    private static Material materialDestelloBlanco;
 
     public bool EsInvulnerable { get; private set; }
     public int VidaActual => vidaActual;
@@ -36,6 +50,15 @@ public class Vida : MonoBehaviour
         EsInvulnerable = false;
         TryGetComponent(out impactoVisual);
         deformacion = GetComponentInChildren<DeformacionImpacto>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (spriteRenderer != null)
+        {
+            materialOriginalSprite = spriteRenderer.sharedMaterial;
+            colorOriginalSprite = spriteRenderer.color;
+        }
+
+        AsegurarMaterialDestello();
 
         if (esJugador)
         {
@@ -52,6 +75,16 @@ public class Vida : MonoBehaviour
         }
     }
 
+    private static void AsegurarMaterialDestello()
+    {
+        if (materialDestelloBlanco != null) return;
+        Shader shaderSolido = Shader.Find("GUI/Text Shader");
+        if (shaderSolido != null)
+        {
+            materialDestelloBlanco = new Material(shaderSolido);
+        }
+    }
+
     public void EstablecerRetrasoDestruccion(float segundos)
     {
         retrasoDestruccionAlMorir = Mathf.Max(0f, segundos);
@@ -64,14 +97,25 @@ public class Vida : MonoBehaviour
 
     public void RecibirDanio(int cantidad)
     {
+        Vector2 dirCalculada = Vector2.zero;
+        if (!esJugador && Jugador.Instancia != null)
+        {
+            dirCalculada = ((Vector2)transform.position - (Vector2)Jugador.Instancia.transform.position).normalized;
+        }
+        RecibirDanio(cantidad, dirCalculada);
+    }
+
+    public void RecibirDanio(int cantidad, Vector2 direccionImpacto)
+    {
         if (vidaActual <= 0 || EsInvulnerable) return;
 
+        ultimaDireccionImpacto = direccionImpacto.sqrMagnitude > 0.001f ? direccionImpacto.normalized : Vector2.up;
         vidaActual = Mathf.Max(0, vidaActual - cantidad);
         AlRecibirDanio?.Invoke();
 
-        if (deformacion != null)
+        if (!esJugador && deformacion != null)
         {
-            deformacion.Deformar(1.25f, 0.75f);
+            deformacion.DeformarPorGolpe();
         }
 
         if (GestorLuz.Instancia != null)
@@ -88,20 +132,63 @@ public class Vida : MonoBehaviour
 
         if (GestorGameFeel.Instancia != null)
         {
-            GestorGameFeel.Instancia.SacudirCamara(esJugador ? 0.55f : 0.2f);
-            GestorGameFeel.Instancia.AplicarHitStop(esJugador ? 0.06f : 0.03f);
-            GestorGameFeel.Instancia.ReproducirSFX(sfxGolpe, 1f, 0.12f);
+            if (esJugador)
+            {
+                GestorGameFeel.Instancia.RegistrarGolpeAlJugador();
+            }
+            else
+            {
+                GestorGameFeel.Instancia.GenerarChorroSangre(
+                    transform.position,
+                    ultimaDireccionImpacto,
+                    colorSangre,
+                    cantidadParticulasGolpe,
+                    fuerzaChorroSangre
+                );
+            }
         }
 
-        if (esJugador && tiempoInvulnerabilidadDanio > 0f)
+        if (esJugador)
         {
-            ActivarInvulnerabilidad(tiempoInvulnerabilidadDanio);
-            if (impactoVisual != null) impactoVisual.EjecutarImpacto(tiempoInvulnerabilidadDanio);
+            if (tiempoInvulnerabilidadDanio > 0f)
+            {
+                ActivarInvulnerabilidad(tiempoInvulnerabilidadDanio);
+                if (impactoVisual != null) impactoVisual.EjecutarImpacto(tiempoInvulnerabilidadDanio);
+            }
+
+            if (spriteRenderer != null && gameObject.activeInHierarchy)
+            {
+                if (rutinaDestello != null) StopCoroutine(rutinaDestello);
+                rutinaDestello = StartCoroutine(RutinaDestelloSprite(duracionDestelloJugador));
+            }
+        }
+        else if (spriteRenderer != null && gameObject.activeInHierarchy)
+        {
+            if (rutinaDestello != null) StopCoroutine(rutinaDestello);
+            rutinaDestello = StartCoroutine(RutinaDestelloSprite(duracionDestelloEnemigo));
         }
         else if (impactoVisual != null)
         {
             impactoVisual.EjecutarImpacto();
         }
+    }
+
+    private IEnumerator RutinaDestelloSprite(float duracion)
+    {
+        if (materialDestelloBlanco != null)
+        {
+            spriteRenderer.sharedMaterial = materialDestelloBlanco;
+        }
+        spriteRenderer.color = colorDestelloGolpe;
+
+        yield return new WaitForSeconds(duracion);
+
+        if (spriteRenderer != null)
+        {
+            if (materialOriginalSprite != null) spriteRenderer.sharedMaterial = materialOriginalSprite;
+            spriteRenderer.color = colorOriginalSprite;
+        }
+        rutinaDestello = null;
     }
 
     public void ForzarMuerte()
@@ -147,9 +234,19 @@ public class Vida : MonoBehaviour
 
             if (GestorGameFeel.Instancia != null)
             {
-                GestorGameFeel.Instancia.SacudirCamara(0.35f);
-                GestorGameFeel.Instancia.AplicarHitStop(0.045f);
-                GestorGameFeel.Instancia.ReproducirSFX(sfxMuerte, 1f, 0.1f);
+                Vector2 dirMuerte = ultimaDireccionImpacto.sqrMagnitude > 0.001f
+                    ? ultimaDireccionImpacto
+                    : (Jugador.Instancia != null
+                        ? ((Vector2)transform.position - (Vector2)Jugador.Instancia.transform.position).normalized
+                        : Vector2.up);
+
+                GestorGameFeel.Instancia.GenerarChorroSangre(
+                    transform.position,
+                    dirMuerte,
+                    colorSangre,
+                    cantidadParticulasMuerte,
+                    fuerzaChorroSangre * 1.25f
+                );
             }
         }
 
@@ -176,5 +273,11 @@ public class Vida : MonoBehaviour
     {
         EsInvulnerable = false;
         rutinaInvulnerable = null;
+        if (spriteRenderer != null)
+        {
+            if (materialOriginalSprite != null) spriteRenderer.sharedMaterial = materialOriginalSprite;
+            spriteRenderer.color = colorOriginalSprite;
+        }
+        rutinaDestello = null;
     }
 }

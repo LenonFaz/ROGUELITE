@@ -27,17 +27,15 @@ public class Puerta : MonoBehaviour
     [SerializeField] private AnimationClip clipAbrirLateral;
     [SerializeField] private AnimationClip clipCerrarLateral;
 
-    [Header("Movimiento Visual (Subir al Abrir / Bajar al Cerrar)")]
+    [Header("Movimiento Visual y Rebote al Cerrar")]
     [SerializeField] private Transform contenedorVisual;
     [SerializeField, Min(0f)] private float alturaSubidaAlAbrir = 1.15f;
     [SerializeField, Min(0.05f)] private float duracionSubida = 0.28f;
     [SerializeField, Min(0.05f)] private float duracionBajada = 0.16f;
+    [SerializeField, Min(0f)] private float alturaReboteCerrar = 0.22f;
+    [SerializeField, Min(0.04f)] private float duracionReboteCerrar = 0.18f;
     [SerializeField] private bool desvanecerAlSubir = true;
     [SerializeField, Range(0f, 1f)] private float alphaCuandoAbierta = 0f;
-
-    [Header("Game Feel")]
-    [SerializeField] private AudioClip sfxCerrar;
-    [SerializeField] private AudioClip sfxAbrir;
 
     private Collider2D colPuerta;
     private Vector3 posLocalCerrada;
@@ -122,7 +120,6 @@ public class Puerta : MonoBehaviour
         if (colPuerta != null) colPuerta.enabled = false;
 
         ReproducirClipOrientacion(true);
-        GestorGameFeel.Instancia?.ReproducirSFX(sfxAbrir, 0.9f, 0.08f);
 
         if (!gameObject.activeInHierarchy)
         {
@@ -266,18 +263,30 @@ public class Puerta : MonoBehaviour
 
         if (GestorGameFeel.Instancia != null)
         {
-            GestorGameFeel.Instancia.SacudirCamara(0.3f);
-            GestorGameFeel.Instancia.ReproducirSFX(sfxCerrar, 1f, 0.08f);
+            GestorGameFeel.Instancia.SacudirCamara(0.32f);
         }
 
-        float tRebote = 0f;
-        float durRebote = 0.08f;
-        while (tRebote < durRebote)
+        if (alturaReboteCerrar > 0f && duracionReboteCerrar > 0f)
         {
-            tRebote += Time.deltaTime;
-            float s = Mathf.Sin((tRebote / durRebote) * Mathf.PI) * 0.07f;
-            contenedorVisual.localPosition = posLocalCerrada + Vector3.up * s;
-            yield return null;
+            float durPrimerRebote = duracionReboteCerrar * 0.65f;
+            float tRebote = 0f;
+            while (tRebote < durPrimerRebote)
+            {
+                tRebote += Time.deltaTime;
+                float s = Mathf.Sin((tRebote / durPrimerRebote) * Mathf.PI) * alturaReboteCerrar;
+                contenedorVisual.localPosition = posLocalCerrada + Vector3.up * s;
+                yield return null;
+            }
+
+            float durSegundoRebote = duracionReboteCerrar * 0.35f;
+            tRebote = 0f;
+            while (tRebote < durSegundoRebote)
+            {
+                tRebote += Time.deltaTime;
+                float s = Mathf.Sin((tRebote / durSegundoRebote) * Mathf.PI) * (alturaReboteCerrar * 0.35f);
+                contenedorVisual.localPosition = posLocalCerrada + Vector3.up * s;
+                yield return null;
+            }
         }
 
         contenedorVisual.localPosition = posLocalCerrada;

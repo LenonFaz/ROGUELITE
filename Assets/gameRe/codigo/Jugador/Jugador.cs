@@ -19,7 +19,6 @@ public class Jugador : MonoBehaviour
     [SerializeField] private bool invulnerableEnDash = true;
     [SerializeField, Min(0f)] private float durInvulnerableDash = 0.25f;
     [SerializeField, Min(0.005f)] private float margenSeguridadPared = 0.03f;
-    [SerializeField] private AudioClip sfxDash;
 
     [Header("Efecto Imagen Residual")]
     [SerializeField] private bool usarImagenResidual = true;
@@ -47,7 +46,6 @@ public class Jugador : MonoBehaviour
 
     private Rigidbody2D rb;
     private Collider2D miCollider;
-    private DeformacionImpacto deformacion;
     private ContactFilter2D filtroColisionSolida;
     private readonly RaycastHit2D[] bufferHits = new RaycastHit2D[8];
 
@@ -78,7 +76,6 @@ public class Jugador : MonoBehaviour
         Instancia = this;
         TryGetComponent(out rb);
         TryGetComponent(out miCollider);
-        deformacion = GetComponentInChildren<DeformacionImpacto>();
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -270,18 +267,6 @@ public class Jugador : MonoBehaviour
         if (ataque == null || !ataque.EstaAtacando)
         {
             ultimaDir = dirDash;
-        }
-
-        if (deformacion != null)
-        {
-            bool esHorizontal = Mathf.Abs(dirDash.x) >= Mathf.Abs(dirDash.y);
-            deformacion.Deformar(esHorizontal ? 1.28f : 0.78f, esHorizontal ? 0.78f : 1.28f);
-        }
-
-        if (GestorGameFeel.Instancia != null)
-        {
-            GestorGameFeel.Instancia.SacudirCamara(0.12f);
-            GestorGameFeel.Instancia.ReproducirSFX(sfxDash, 0.85f, 0.1f);
         }
 
         if (invulnerableEnDash && durInvulnerableDash > 0f)
