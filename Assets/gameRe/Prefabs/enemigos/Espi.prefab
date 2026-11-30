@@ -157,11 +157,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 652ac04073b1b904190b94d929b8a1bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Vida
-  vidaMaxima: 2
+  vidaMaxima: 3
   esJugador: 0
   tiempoInvulnerabilidadDanio: 0.6
   retrasoDestruccionAlMorir: 0
   conservarObjetoAlMorir: 0
+  colorDestelloGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionDestelloEnemigo: 0.5
+  duracionDestelloJugador: 0.09
+  colorSangre: {r: 0.78, g: 0.06, b: 0.1, a: 1}
+  cantidadParticulasGolpe: 14
+  cantidadParticulasMuerte: 24
+  fuerzaChorroSangre: 1
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -231,30 +238,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa81bfffbf17f6243bfcf70b9d2f8905, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Espi
-  player: {fileID: 0}
-  prefabBullet: {fileID: 6588300776097158777, guid: 936d15bf493311a45b4cb7eb8530d630, type: 3}
+  velocidadMovimiento: 2.6
+  distanciaIdeal: 4.2
+  margenDistancia: 1
+  rangoDeteccion: 14.8
+  hacerDashAntesDeAtacar: 1
+  velocidadDash: 14
+  duracionDash: 0.18
+  margenParedDash: 0.08
+  usarImagenResidualDash: 1
+  intervaloResidual: 0.035
+  duracionResidual: 0.2
+  colorResidual: {r: 0, g: 0.6509804, b: 1, a: 0.55}
+  indicadorAtaque: {fileID: 0}
+  usarColorPersonalizadoIndicador: 0
+  colorIndicadorEspiral: {r: 1, g: 0.35, b: 0.85, a: 1}
+  AlPrepararAtaque:
+    m_PersistentCalls:
+      m_Calls: []
+  AlDisparar:
+    m_PersistentCalls:
+      m_Calls: []
+  prefabBala: {fileID: 4829991713389630082, guid: 936d15bf493311a45b4cb7eb8530d630, type: 3}
   puntoDisparo: {fileID: 474077342245135098}
-  desacel: 18
-  tiempoAvisoAtaque: 0.35
-  shootAmount: 12
-  shootInterval: 0.05
+  brazosEspiral: 1
+  disparosPorEspiral: 14
+  intervaloEntreDisparos: 0.07
+  pasoAngularPorDisparo: 28
+  alternarSentidoGiro: 1
   velocidadBala: 5
-  danioBala: 1
-  vidaBala: 5
-  rangoDet: 8
-  cdTeleport: 1.6
-  tpDistMin: 1.2
-  tpDistMax: 3
-  tilemapLimites: {fileID: 0}
-  margenBorde: 0.5
-  intentosMaximos: 30
-  tiempoFadeOut: 0.2
-  tiempoInvisible: 0.2
-  tiempoFadeIn: 0.3
+  curvaturaTrayectoria: 30
+  tiempoAnticipacion: 0.6
+  cooldownEntreEspirales: 0.6
+  sprite: {fileID: 0}
   anim: {fileID: 3382309005417959267}
-  aQuieto: {fileID: 7400000, guid: e86691f4672c9b24e845b0b80430371c, type: 2}
-  aLanzarProyectiles: {fileID: 7400000, guid: cd3c72d7fe8cd7541bfdd161a46e7c2e, type: 2}
-  aTeleport: {fileID: 7400000, guid: 4a5d2900bc813744288a4b03ec9a24aa, type: 2}
+  vida: {fileID: 0}
+  empuje: {fileID: 0}
 --- !u!95 &3382309005417959267
 Animator:
   serializedVersion: 7
@@ -292,6 +311,10 @@ MonoBehaviour:
   colorAviso: {r: 0, g: 0.5890684, b: 1, a: 0.9}
   velocidadParpadeo: 25
   escalaContorno: 1.18
+  grosorBorde: 1
+  pulsoDeExpansion: 1
+  "te\xF1irSpritePrincipal": 1
+  intensidadTinteSprite: 0.35
 --- !u!1 &8713813989180913712
 GameObject:
   m_ObjectHideFlags: 0

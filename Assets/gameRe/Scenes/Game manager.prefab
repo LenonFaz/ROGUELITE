@@ -47,10 +47,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GestorLuz
   luzMaxima: 100
-  aumentoPorSegundo: 9.8
+  aumentoPorSegundo: 9.9
   aumentoPorDanio: 25
-  reduccionPorGolpe: 6
-  reduccionPorMuerte: 8.5
+  reduccionPorGolpe: 7
+  reduccionPorMuerte: 8.7
   barraLuzUI: {fileID: 0}
 --- !u!114 &8076459902015891098
 MonoBehaviour:
