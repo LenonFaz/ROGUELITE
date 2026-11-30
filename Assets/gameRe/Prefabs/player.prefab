@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 3224645154452167972}
   - component: {fileID: 1381247087919100914}
   - component: {fileID: 899174175181809361}
+  - component: {fileID: 4228825645288734731}
   m_Layer: 6
   m_Name: player
   m_TagString: Player
@@ -541,3 +542,17 @@ MonoBehaviour:
   duracionFadeFinalNegro: 0.85
   colorFondoMuerte: {r: 0, g: 0, b: 0, a: 1}
   nombreEscenaAlMorir: 
+--- !u!114 &4228825645288734731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374719718505522085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
+  intensidadDeformacion: 0.32
+  velocidadRetorno: 17

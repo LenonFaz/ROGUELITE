@@ -23,8 +23,6 @@ public class EnemigoEspiral : MonoBehaviour
 
     [Header("Indicador de Ataque")]
     [SerializeField] private IndicadorAtaque indicadorAtaque;
-    [SerializeField] private bool usarColorPersonalizadoIndicador = false;
-    [SerializeField] private Color colorIndicadorEspiral = new Color(1f, 0.35f, 0.85f, 1f);
     public UnityEvent AlPrepararAtaque;
     public UnityEvent AlDisparar;
 
@@ -234,10 +232,7 @@ public class EnemigoEspiral : MonoBehaviour
         {
             if (indicadorAtaque != null)
             {
-                if (usarColorPersonalizadoIndicador)
-                    indicadorAtaque.MostrarAviso(tiempoAnticipacion, colorIndicadorEspiral);
-                else
-                    indicadorAtaque.MostrarAviso(tiempoAnticipacion);
+                indicadorAtaque.MostrarAviso(tiempoAnticipacion);
             }
 
             AlPrepararAtaque?.Invoke();
