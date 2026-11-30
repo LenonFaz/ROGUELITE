@@ -709,11 +709,19 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7164333299462811464, guid: 998f54d01f0d45a41bb6c3fa3ff37e18, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1304855194}
   m_SourcePrefab: {fileID: 100100000, guid: 998f54d01f0d45a41bb6c3fa3ff37e18, type: 3}
 --- !u!4 &99002683 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6796443376038638654, guid: 998f54d01f0d45a41bb6c3fa3ff37e18, type: 3}
+  m_PrefabInstance: {fileID: 99002682}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &99002684 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7164333299462811464, guid: 998f54d01f0d45a41bb6c3fa3ff37e18, type: 3}
   m_PrefabInstance: {fileID: 99002682}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &101332802
@@ -28200,12 +28208,34 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2467672133465619038, guid: 998f54d01f0d45a41bb6c3fa3ff37e18, type: 3}
   m_PrefabInstance: {fileID: 99002682}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 99002684}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 652ac04073b1b904190b94d929b8a1bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Vida
+--- !u!95 &1304855194
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99002684}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: fc6fd964906608441bc68a3ed2e5b773, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1362701146
 GameObject:
   m_ObjectHideFlags: 0
@@ -46315,15 +46345,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CamaraSeguimiento
   objetivo: {fileID: 0}
-  tiempoSuavizadoPosicion: 0.15
-  offset: {x: 0, y: 0}
-  limitesActuales: {fileID: 0}
-  margenBorde: 0
-  ajustarZoomASala: 1
+  velocidadSeguimiento: 8
+  offset: {x: 0, y: 0, z: -10}
   zoomPorDefecto: 5
-  zoomMinimo: 3.5
-  zoomMaximo: 12
-  tiempoSuavizadoZoom: 0.25
+  velocidadZoom: 5
+  velocidadRecuperacionPunchZoom: 8
 --- !u!114 &1568031743
 MonoBehaviour:
   m_ObjectHideFlags: 0
