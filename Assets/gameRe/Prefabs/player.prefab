@@ -190,12 +190,13 @@ MonoBehaviour:
   vel: 8
   acel: 62
   desacel: 69
-  velDash: 18
-  durDash: 0.09
+  velDash: 23
+  durDash: 0.08
   cdDash: 0.6
   controlEnDash: 20
   invulnerableEnDash: 1
   durInvulnerableDash: 0.2
+  margenSeguridadPared: 0.03
   usarImagenResidual: 1
   intervaloResidual: 0.04
   duracionResidual: 0.4
@@ -455,6 +456,13 @@ MonoBehaviour:
   tiempoInvulnerabilidadDanio: 0.3
   retrasoDestruccionAlMorir: 0
   conservarObjetoAlMorir: 0
+  colorDestelloGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionDestelloEnemigo: 0.5
+  duracionDestelloJugador: 0.09
+  colorSangre: {r: 0.78, g: 0.06, b: 0.1, a: 1}
+  cantidadParticulasGolpe: 14
+  cantidadParticulasMuerte: 24
+  fuerzaChorroSangre: 1
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []

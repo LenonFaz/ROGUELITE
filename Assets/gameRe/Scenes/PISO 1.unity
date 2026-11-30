@@ -871,6 +871,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enfocado (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: vidaMaxima
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: fuerzaChorroSangre
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: cantidadParticulasGolpe
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: duracionDestelloEnemigo
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: duracionDestelloJugador
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      propertyPath: cantidadParticulasMuerte
+      value: 22
+      objectReference: {fileID: 0}
     - target: {fileID: 6979022886737853795, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
       propertyPath: cdAtaque
       value: 1
@@ -882,7 +906,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4047955010210210619, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 841355843}
   m_SourcePrefab: {fileID: 100100000, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
 --- !u!4 &192608601 stripped
 Transform:
@@ -894,7 +921,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5464658714035150337, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
   m_PrefabInstance: {fileID: 192608600}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 841355832}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 652ac04073b1b904190b94d929b8a1bd, type: 3}
@@ -128026,44 +128053,8 @@ PrefabInstance:
     m_TransformParent: {fileID: 1941780442}
     m_Modifications:
     - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: vidaMaxima
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: fuerzaChorroSangre
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: colorDestelloGolpe.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: colorDestelloGolpe.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: colorDestelloGolpe.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
       propertyPath: duracionDestelloGolpe
       value: 0.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: cantidadParticulasGolpe
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: duracionDestelloEnemigo
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: duracionDestelloJugador
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      propertyPath: cantidadParticulasMuerte
-      value: 22
       objectReference: {fileID: 0}
     - target: {fileID: 4927722554150220230, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
       propertyPath: escalaContorno
@@ -128116,17 +128107,14 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7020154397301498871, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1153062939}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
 --- !u!114 &769859353 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 880506880369264333, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
   m_PrefabInstance: {fileID: 769859352}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1153062928}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 652ac04073b1b904190b94d929b8a1bd, type: 3}
@@ -130721,6 +130709,25 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &841355832 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4047955010210210619, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
+  m_PrefabInstance: {fileID: 192608600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &841355843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841355832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
+  intensidadDeformacion: 0.8
+  velocidadRetorno: 16
 --- !u!1 &883825162
 GameObject:
   m_ObjectHideFlags: 0
@@ -131814,6 +131821,10 @@ PrefabInstance:
       propertyPath: velocidadRespiracion
       value: 1.2
       objectReference: {fileID: 0}
+    - target: {fileID: 7938456045637338149, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8701397085188779640, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.96
@@ -132297,25 +132308,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 588112053}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1153062928 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7020154397301498871, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
-  m_PrefabInstance: {fileID: 769859352}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1153062939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1153062928}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
-  intensidadDeformacion: 0.8
-  velocidadRetorno: 16
 --- !u!1 &1226387754
 GameObject:
   m_ObjectHideFlags: 0

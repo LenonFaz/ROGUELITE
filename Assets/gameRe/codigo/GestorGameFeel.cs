@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GestorGameFeel : MonoBehaviour
@@ -34,6 +35,7 @@ public class GestorGameFeel : MonoBehaviour
     public Vector3 OffsetSacudidaActual { get; private set; }
 
     private float traumaActual;
+    private GameObject objCanvasFeedback;
     private MarcoOndulanteUI marcoUI;
     private Coroutine rutinaMarco;
     private static Material materialParticulaCompartido;
@@ -59,30 +61,51 @@ public class GestorGameFeel : MonoBehaviour
         Instancia = this;
         DontDestroyOnLoad(gameObject);
 
+        SceneManager.sceneLoaded += AlCargarEscena;
+
         if (usarMarcoOndulanteDanio)
         {
-            CrearOverlayMarco();
+            ReconstruirOverlayMarco();
         }
     }
 
-    private void CrearOverlayMarco()
+    private void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
-        if (marcoUI != null) return;
+        if (rutinaMarco != null)
+        {
+            StopCoroutine(rutinaMarco);
+            rutinaMarco = null;
+        }
 
-        GameObject objCanvas = new GameObject("CanvasFeedbackDanio", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-        objCanvas.transform.SetParent(transform, false);
+        if (usarMarcoOndulanteDanio)
+        {
+            ReconstruirOverlayMarco();
+        }
+    }
 
-        Canvas canvas = objCanvas.GetComponent<Canvas>();
+    private void ReconstruirOverlayMarco()
+    {
+        if (objCanvasFeedback != null)
+        {
+            Destroy(objCanvasFeedback);
+            objCanvasFeedback = null;
+            marcoUI = null;
+        }
+
+        objCanvasFeedback = new GameObject("CanvasFeedbackDanio", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        objCanvasFeedback.transform.SetParent(transform, false);
+
+        Canvas canvas = objCanvasFeedback.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 30000;
 
-        CanvasScaler scaler = objCanvas.GetComponent<CanvasScaler>();
+        CanvasScaler scaler = objCanvasFeedback.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
         GameObject objMarco = new GameObject("MarcoOndulanteDanio", typeof(RectTransform), typeof(CanvasRenderer), typeof(MarcoOndulanteUI));
-        objMarco.transform.SetParent(objCanvas.transform, false);
+        objMarco.transform.SetParent(objCanvasFeedback.transform, false);
 
         RectTransform rt = objMarco.GetComponent<RectTransform>();
         rt.anchorMin = Vector2.zero;
@@ -146,7 +169,11 @@ public class GestorGameFeel : MonoBehaviour
 
         if (usarMarcoOndulanteDanio)
         {
-            if (marcoUI == null) CrearOverlayMarco();
+            if (marcoUI == null || objCanvasFeedback == null)
+            {
+                ReconstruirOverlayMarco();
+            }
+
             if (rutinaMarco != null) StopCoroutine(rutinaMarco);
             rutinaMarco = StartCoroutine(RutinaMarcoOndulante());
         }
@@ -156,6 +183,7 @@ public class GestorGameFeel : MonoBehaviour
     {
         marcoUI.color = colorMarcoDanio;
         marcoUI.gameObject.SetActive(true);
+        Canvas.ForceUpdateCanvases();
         marcoUI.SetAllDirty();
 
         float tEntrada = 0f;
@@ -187,7 +215,10 @@ public class GestorGameFeel : MonoBehaviour
             yield return null;
         }
 
-        marcoUI.gameObject.SetActive(false);
+        if (marcoUI != null)
+        {
+            marcoUI.gameObject.SetActive(false);
+        }
         rutinaMarco = null;
     }
 
@@ -249,6 +280,14 @@ public class GestorGameFeel : MonoBehaviour
 
         ps.Play();
         Destroy(obj, 0.7f);
+    }
+
+    void OnDestroy()
+    {
+        if (Instancia == this)
+        {
+            SceneManager.sceneLoaded -= AlCargarEscena;
+        }
     }
 
     private class MarcoOndulanteUI : MaskableGraphic
