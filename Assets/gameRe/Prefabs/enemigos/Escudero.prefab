@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6866570642225351096}
   - component: {fileID: 6934018678743831973}
   - component: {fileID: 2124992928678294718}
+  - component: {fileID: 7778136178810169812}
   m_Layer: 3
   m_Name: Escudero
   m_TagString: Untagged
@@ -139,22 +140,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Escudero
   player: {fileID: 0}
-  vel: 1.2
-  acel: 10
-  desacel: 18
+  vel: 2
+  acel: 12
+  desacel: 20
   rangoDet: 9
   distCarga: 4
-  tiempoAviso: 0.6
-  velCarga: 7
+  tiempoAviso: 0.7
+  proporcionAvisoQueSigueAlJugador: 0.678
+  velCarga: 8
   durCarga: 0.7
-  giroGradosSeg: 40
-  tiempoRecuperacion: 1
-  radioGolpe: 0.6
+  giroGradosSeg: 110
+  tiempoRecuperacion: 1.1
+  multiplicadorAturdimientoPared: 1.8
+  radioGolpe: 0.51
   danio: 1
   fuerzaEmpuje: 8
   capaJugador:
     serializedVersion: 2
     m_Bits: 64
+  usarImagenResidual: 1
+  intervaloResidual: 0.035
+  duracionResidual: 0.22
+  colorResidualCarga: {r: 0, g: 0.6509804, b: 1, a: 1}
+  prefabBalaRastro: {fileID: 4829991713389630082, guid: 936d15bf493311a45b4cb7eb8530d630, type: 3}
+  distanciaEntreBalasRastro: 1.4
+  velocidadBalaLateral: 4
+  separacionLateralOrigen: 0
+  indicador: {fileID: 0}
   anim: {fileID: 0}
   sprite: {fileID: 0}
   aCaminarArriba: {fileID: 0}
@@ -180,6 +192,13 @@ MonoBehaviour:
   tiempoInvulnerabilidadDanio: 0.6
   retrasoDestruccionAlMorir: 0
   conservarObjetoAlMorir: 0
+  colorDestelloGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionDestelloEnemigo: 0.2
+  duracionDestelloJugador: 0.1
+  colorSangre: {r: 0.78, g: 0.06, b: 0.1, a: 1}
+  cantidadParticulasGolpe: 12
+  cantidadParticulasMuerte: 22
+  fuerzaChorroSangre: 5
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -295,3 +314,26 @@ MonoBehaviour:
   colorAviso: {r: 0, g: 0.6484008, b: 1, a: 0.9}
   velocidadParpadeo: 25
   escalaContorno: 1.18
+  pasosParpadeo: 2
+  opacidadMinimaPaso: 0
+  acelerarAlFinal: 1
+  usarGrosorEnPixelesDelSprite: 1
+  grosorEnPixeles: 1.5
+  grosorBorde: 0.035
+  pulsoDeGrosor: 1
+  "te\xF1irSpritePrincipal": 0
+  intensidadTinteSprite: 0.25
+--- !u!114 &7778136178810169812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7164333299462811464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
+  intensidadDeformacion: 0.8
+  velocidadRetorno: 16

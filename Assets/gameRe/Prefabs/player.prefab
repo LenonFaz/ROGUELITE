@@ -188,7 +188,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07305073373e53d449b8ab6d9ee982f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Jugador
-  vel: 8
+  vel: 8.2
   acel: 62
   desacel: 69
   velDash: 23

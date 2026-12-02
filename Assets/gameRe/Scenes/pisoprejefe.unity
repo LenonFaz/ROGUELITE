@@ -114254,6 +114254,8 @@ MonoBehaviour:
   alturaSubidaAlAbrir: 1.15
   duracionSubida: 0.28
   duracionBajada: 0.16
+  alturaReboteCerrar: 0.22
+  duracionReboteCerrar: 0.18
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0
 --- !u!61 &933594135
@@ -156196,15 +156198,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CamaraSeguimiento
   objetivo: {fileID: 1584536540}
-  tiempoSuavizadoPosicion: 0.15
-  offset: {x: 0, y: 0}
-  limitesActuales: {fileID: 0}
-  margenBorde: 0
-  ajustarZoomASala: 0
+  velocidadSeguimiento: 8
+  offset: {x: 0, y: 0, z: -10}
   zoomPorDefecto: 5
-  zoomMinimo: 3.5
-  zoomMaximo: 12
-  tiempoSuavizadoZoom: 0.25
+  velocidadZoom: 5
+  velocidadRecuperacionPunchZoom: 8
 --- !u!114 &2146969761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156292,7 +156290,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 2.36
+  orthographic size: 5.8
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2

@@ -406,7 +406,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IndicadorAtaque
   colorAviso: {r: 0, g: 0.6509804, b: 1, a: 0.9}
   velocidadParpadeo: 14
-  escalaContorno: 1.18
+  escalaContorno: 1.2
+  pasosParpadeo: 2
+  opacidadMinimaPaso: 0
+  acelerarAlFinal: 1
+  grosorBorde: 0.035
+  pulsoDeGrosor: 1
+  "te\xF1irSpritePrincipal": 0
+  intensidadTinteSprite: 0.25
 --- !u!95 &5739243387493015143
 Animator:
   serializedVersion: 7

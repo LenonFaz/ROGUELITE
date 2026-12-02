@@ -8,22 +8,39 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
     [SerializeField] private Transform player;
 
     [Header("Movimiento")]
-    [SerializeField, Min(0f)] private float vel = 1.2f;
-    [SerializeField, Min(0f)] private float acel = 10f;
-    [SerializeField, Min(0f)] private float desacel = 18f;
+    [SerializeField, Min(0f)] private float vel = 1.4f;
+    [SerializeField, Min(0f)] private float acel = 12f;
+    [SerializeField, Min(0f)] private float desacel = 20f;
     [SerializeField, Min(0f)] private float rangoDet = 9f;
-    [SerializeField, Min(0f)] private float distCarga = 4.5f;
+    [SerializeField, Min(0f)] private float distCarga = 4.8f;
 
-    [Header("Carga")]
-    [SerializeField, Min(0f)] private float tiempoAviso = 0.6f;
-    [SerializeField, Min(0f)] private float velCarga = 11f;
-    [SerializeField, Min(0f)] private float durCarga = 0.7f;
-    [SerializeField, Min(0f)] private float giroGradosSeg = 40f;
-    [SerializeField, Min(0f)] private float tiempoRecuperacion = 1f;
-    [SerializeField, Min(0f)] private float radioGolpe = 0.6f;
+    [Header("Carga de Escudo y Giro")]
+    [SerializeField, Min(0.1f)] private float tiempoAviso = 0.65f;
+    [SerializeField, Range(0f, 1f)] private float proporcionAvisoQueSigueAlJugador = 0.6f;
+    [SerializeField, Min(1f)] private float velCarga = 12.5f;
+    [SerializeField, Min(0.1f)] private float durCarga = 0.6f;
+    [SerializeField, Range(0f, 360f)] private float giroGradosSeg = 95f;
+    [SerializeField, Min(0.1f)] private float tiempoRecuperacion = 0.95f;
+    [SerializeField, Min(1f)] private float multiplicadorAturdimientoPared = 1.8f;
+    [SerializeField, Min(0.1f)] private float radioGolpe = 0.65f;
     [SerializeField, Min(1)] private int danio = 1;
-    [SerializeField, Min(0f)] private float fuerzaEmpuje = 8f;
+    [SerializeField, Min(0f)] private float fuerzaEmpuje = 9f;
     [SerializeField] private LayerMask capaJugador;
+
+    [Header("Imagen Residual en Carga")]
+    [SerializeField] private bool usarImagenResidual = true;
+    [SerializeField, Min(0.01f)] private float intervaloResidual = 0.035f;
+    [SerializeField, Min(0.05f)] private float duracionResidual = 0.22f;
+    [SerializeField] private Color colorResidualCarga = new Color(1f, 0.55f, 0.15f, 0.65f);
+
+    [Header("Rastro de Balas Laterales en Carga")]
+    [SerializeField] private GameObject prefabBalaRastro;
+    [SerializeField, Min(0.2f)] private float distanciaEntreBalasRastro = 1.1f;
+    [SerializeField, Min(0.1f)] private float velocidadBalaLateral = 2.5f;
+    [SerializeField, Min(0f)] private float separacionLateralOrigen = 0.25f;
+
+    [Header("Indicador de Ataque")]
+    [SerializeField] private IndicadorAtaque indicador;
 
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
@@ -43,8 +60,10 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
     private Rigidbody2D rb;
     private Aturdido aturdido;
     private Empuje empuje;
-    private IndicadorAtaque indicador;
     private float timer;
+    private float timerResidual;
+    private float distanciaAcumuladaRastro;
+    private Vector3 ultimaPosicionRastro;
     private Vector2 dirCarga;
     private bool golpeo;
     private string animActual;
@@ -55,10 +74,12 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
         TryGetComponent(out aturdido);
         TryGetComponent(out empuje);
-        if (!TryGetComponent(out indicador)) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!indicador) indicador = GetComponentInChildren<IndicadorAtaque>();
+        if (!indicador) indicador = gameObject.AddComponent<IndicadorAtaque>();
         if (!anim) TryGetComponent(out anim);
         if (!sprite) TryGetComponent(out sprite);
     }
@@ -90,7 +111,7 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         if (Bloqueado() && estado != Estado.Acercando)
         {
             estado = Estado.Acercando;
-            indicador.CancelarAviso();
+            if (indicador != null) indicador.CancelarAviso();
             ActualizarAnimaciones();
             return;
         }
@@ -105,30 +126,127 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
                 {
                     estado = Estado.Aviso;
                     timer = tiempoAviso;
-                    indicador.MostrarAviso(tiempoAviso);
+                    dirCarga = ((Vector2)player.position - (Vector2)transform.position).normalized;
+                    if (dirCarga.sqrMagnitude < 0.001f) dirCarga = Vector2.down;
+
+                    if (indicador != null)
+                    {
+                        indicador.MostrarAviso(tiempoAviso);
+                    }
                 }
                 break;
 
             case Estado.Aviso:
-                dirCarga = ((Vector2)player.position - (Vector2)transform.position).normalized;
+                float tiempoMinimoBloqueo = tiempoAviso * (1f - proporcionAvisoQueSigueAlJugador);
+                if (timer > tiempoMinimoBloqueo)
+                {
+                    Vector2 nuevaDir = ((Vector2)player.position - (Vector2)transform.position).normalized;
+                    if (nuevaDir.sqrMagnitude > 0.001f) dirCarga = nuevaDir;
+                }
+
                 if (timer <= 0f)
                 {
-                    estado = Estado.Cargando;
-                    timer = durCarga;
-                    golpeo = false;
+                    if (indicador != null) indicador.CancelarAviso();
+                    IniciarCarga();
                 }
                 break;
 
             case Estado.Cargando:
-                if (timer <= 0f) IniciarRecuperacion();
+                ActualizarEfectosDuranteCarga();
+                if (timer <= 0f)
+                {
+                    FinalizarCarga(false);
+                }
                 break;
 
             case Estado.Recuperando:
-                if (timer <= 0f) estado = Estado.Acercando;
+                if (timer <= 0f)
+                {
+                    estado = Estado.Acercando;
+                }
                 break;
         }
 
         ActualizarAnimaciones();
+    }
+
+    private void IniciarCarga()
+    {
+        estado = Estado.Cargando;
+        timer = durCarga;
+        golpeo = false;
+        timerResidual = 0f;
+        distanciaAcumuladaRastro = distanciaEntreBalasRastro * 0.5f;
+        ultimaPosicionRastro = transform.position;
+
+        if (GestorGameFeel.Instancia != null)
+        {
+            GestorGameFeel.Instancia.SacudirCamara(0.18f);
+        }
+    }
+
+    private void ActualizarEfectosDuranteCarga()
+    {
+        if (usarImagenResidual)
+        {
+            timerResidual -= Time.deltaTime;
+            if (timerResidual <= 0f)
+            {
+                CrearImagenResidual();
+                timerResidual = intervaloResidual;
+            }
+        }
+
+        if (prefabBalaRastro != null)
+        {
+            float avance = Vector3.Distance(transform.position, ultimaPosicionRastro);
+            ultimaPosicionRastro = transform.position;
+            distanciaAcumuladaRastro += avance;
+
+            if (distanciaAcumuladaRastro >= distanciaEntreBalasRastro)
+            {
+                distanciaAcumuladaRastro -= distanciaEntreBalasRastro;
+                DispararBalasLaterales();
+            }
+        }
+    }
+
+    private void DispararBalasLaterales()
+    {
+        Vector2 frente = dirCarga.sqrMagnitude > 0.001f ? dirCarga.normalized : Vector2.down;
+        Vector2 izquierda = new Vector2(-frente.y, frente.x);
+        Vector2 derecha = new Vector2(frente.y, -frente.x);
+
+        InstanciarBalaLateral(transform.position + (Vector3)(izquierda * separacionLateralOrigen), izquierda);
+        InstanciarBalaLateral(transform.position + (Vector3)(derecha * separacionLateralOrigen), derecha);
+    }
+
+    private void InstanciarBalaLateral(Vector3 posicion, Vector2 direccion)
+    {
+        float angulo = Mathf.Atan2(direccion.y, direccion.x) * Mathf.Rad2Deg;
+        GameObject bala = Instantiate(prefabBalaRastro, posicion, Quaternion.Euler(0f, 0f, angulo));
+
+        ControlVelocidadBalaLateral control = bala.AddComponent<ControlVelocidadBalaLateral>();
+        control.Configurar(direccion.normalized, velocidadBalaLateral);
+    }
+
+    private void CrearImagenResidual()
+    {
+        if (!sprite || !sprite.sprite) return;
+
+        GameObject obj = new GameObject("ResidualEscudero");
+        obj.transform.SetPositionAndRotation(sprite.transform.position, sprite.transform.rotation);
+        obj.transform.localScale = sprite.transform.lossyScale;
+
+        SpriteRenderer sr = obj.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite.sprite;
+        sr.flipX = sprite.flipX;
+        sr.sortingLayerID = sprite.sortingLayerID;
+        sr.sortingOrder = sprite.sortingOrder - 1;
+        if (sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
+
+        ImagenResidual ir = obj.AddComponent<ImagenResidual>();
+        ir.Configurar(duracionResidual, colorResidualCarga);
     }
 
     void FixedUpdate()
@@ -137,7 +255,7 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
 
         if (aturdido != null && aturdido.EstaAturdido)
         {
-            rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, desacel * Time.fixedDeltaTime);
+            SetVelocity(Vector2.MoveTowards(GetVelocity(), Vector2.zero, desacel * Time.fixedDeltaTime));
             return;
         }
         if (empuje != null && empuje.EstaEmpujado) return;
@@ -147,28 +265,45 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
             case Estado.Acercando:
                 Vector2 hacia = (Vector2)player.position - (Vector2)transform.position;
                 float dist = hacia.magnitude;
-                bool avanzar = dist <= rangoDet && dist > distCarga;
+                bool avanzar = dist <= rangoDet && dist > distCarga * 0.9f;
                 Vector2 obj = avanzar ? (hacia / dist) * vel : Vector2.zero;
                 float tasa = avanzar ? acel : desacel;
-                rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, obj, tasa * Time.fixedDeltaTime);
+                SetVelocity(Vector2.MoveTowards(GetVelocity(), obj, tasa * Time.fixedDeltaTime));
                 break;
 
             case Estado.Aviso:
             case Estado.Recuperando:
-                rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, desacel * 2f * Time.fixedDeltaTime);
+                SetVelocity(Vector2.MoveTowards(GetVelocity(), Vector2.zero, desacel * 2.5f * Time.fixedDeltaTime));
                 break;
 
             case Estado.Cargando:
-                Vector2 haciaP = ((Vector2)player.position - (Vector2)transform.position).normalized;
-                float a = Mathf.MoveTowardsAngle(
-                    Mathf.Atan2(dirCarga.y, dirCarga.x) * Mathf.Rad2Deg,
-                    Mathf.Atan2(haciaP.y, haciaP.x) * Mathf.Rad2Deg,
-                    giroGradosSeg * Time.fixedDeltaTime) * Mathf.Deg2Rad;
-                dirCarga = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                rb.linearVelocity = dirCarga * velCarga;
+                if (giroGradosSeg > 0f)
+                {
+                    Vector2 haciaP = ((Vector2)player.position - (Vector2)transform.position).normalized;
+                    float a = Mathf.MoveTowardsAngle(
+                        Mathf.Atan2(dirCarga.y, dirCarga.x) * Mathf.Rad2Deg,
+                        Mathf.Atan2(haciaP.y, haciaP.x) * Mathf.Rad2Deg,
+                        giroGradosSeg * Time.fixedDeltaTime) * Mathf.Deg2Rad;
+                    dirCarga = new Vector2(Mathf.Cos(a), Mathf.Sin(a)).normalized;
+                }
+
+                SetVelocity(dirCarga * velCarga);
                 GolpearJugador();
                 break;
         }
+    }
+
+    private void FinalizarCarga(bool impactoContraPared)
+    {
+        SetVelocity(Vector2.zero);
+
+        if (impactoContraPared && GestorGameFeel.Instancia != null)
+        {
+            GestorGameFeel.Instancia.SacudirCamara(0.32f);
+        }
+
+        estado = Estado.Recuperando;
+        timer = impactoContraPared ? tiempoRecuperacion * multiplicadorAturdimientoPared : tiempoRecuperacion;
     }
 
     private void ActualizarAnimaciones()
@@ -201,7 +336,8 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
             case Estado.Acercando:
             case Estado.Recuperando:
                 if (Mathf.Abs(haciaJugador.x) > 0.05f) sprite.flipX = haciaJugador.x < 0f;
-                bool mirandoArriba = rb.linearVelocity.sqrMagnitude > 0.05f ? rb.linearVelocity.y > 0f : haciaJugador.y > 0f;
+                Vector2 velActual = GetVelocity();
+                bool mirandoArriba = velActual.sqrMagnitude > 0.05f ? velActual.y > 0f : haciaJugador.y > 0f;
                 clip = mirandoArriba ? aCaminarArriba : aCaminarAbajo;
                 break;
         }
@@ -224,23 +360,42 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         if (hit.TryGetComponent(out Vida v))
         {
             if (v.EsInvulnerable) return;
-            v.RecibirDanio(danio);
+            v.RecibirDanio(danio, dirCarga);
         }
         if (hit.TryGetComponent(out Empuje e)) e.AplicarEmpuje(dirCarga, fuerzaEmpuje);
         golpeo = true;
     }
 
-    void IniciarRecuperacion()
+    private void SetVelocity(Vector2 v)
     {
-        estado = Estado.Recuperando;
-        timer = tiempoRecuperacion;
+#if UNITY_6000_0_OR_NEWER
+        rb.linearVelocity = v;
+#else
+        rb.velocity = v;
+#endif
+    }
+
+    private Vector2 GetVelocity()
+    {
+#if UNITY_6000_0_OR_NEWER
+        return rb.linearVelocity;
+#else
+        return rb.velocity;
+#endif
+    }
+
+    void OnDisable()
+    {
+        if (indicador != null) indicador.CancelarAviso();
     }
 
     void OnCollisionEnter2D(Collision2D col)
     {
-        if (estado == Estado.Cargando && (string.Equals(col.gameObject.tag, "pared", System.StringComparison.OrdinalIgnoreCase) || string.Equals(col.gameObject.tag, "hueco", System.StringComparison.OrdinalIgnoreCase)))
+        if (estado == Estado.Cargando &&
+            (string.Equals(col.gameObject.tag, "pared", System.StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(col.gameObject.tag, "hueco", System.StringComparison.OrdinalIgnoreCase)))
         {
-            IniciarRecuperacion();
+            FinalizarCarga(true);
         }
     }
 
@@ -250,5 +405,59 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         Gizmos.DrawWireSphere(transform.position, distCarga);
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, radioGolpe);
+    }
+
+    private class ControlVelocidadBalaLateral : MonoBehaviour
+    {
+        private Vector2 direccion;
+        private float velocidad;
+        private Rigidbody2D rbBala;
+        private bool tieneRb;
+        private Vector3 ultimaPos;
+
+        public void Configurar(Vector2 dir, float vel)
+        {
+            direccion = dir;
+            velocidad = vel;
+            tieneRb = TryGetComponent(out rbBala);
+            ultimaPos = transform.position;
+            AplicarVelocidad();
+        }
+
+        void Start()
+        {
+            AplicarVelocidad();
+            ultimaPos = transform.position;
+        }
+
+        void LateUpdate()
+        {
+            // Si algún script de la bala la movió por transform.position en Update, corregimos su avance exacto
+            if (!tieneRb || rbBala.bodyType == RigidbodyType2D.Kinematic)
+            {
+                Vector3 posEsperada = ultimaPos + (Vector3)(direccion * velocidad * Time.deltaTime);
+                transform.position = posEsperada;
+                ultimaPos = posEsperada;
+            }
+            else
+            {
+                AplicarVelocidad();
+            }
+        }
+
+        void FixedUpdate()
+        {
+            AplicarVelocidad();
+        }
+
+        private void AplicarVelocidad()
+        {
+            if (!tieneRb) return;
+#if UNITY_6000_0_OR_NEWER
+            rbBala.linearVelocity = direccion * velocidad;
+#else
+            rbBala.velocity = direccion * velocidad;
+#endif
+        }
     }
 }

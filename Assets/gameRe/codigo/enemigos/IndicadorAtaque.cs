@@ -14,8 +14,10 @@ public class IndicadorAtaque : MonoBehaviour
     [SerializeField] private bool acelerarAlFinal = true;
 
     [Header("Ajuste Fino del Borde")]
-    [SerializeField, Range(0.01f, 0.12f)] private float grosorBorde = 0.035f;
-    [SerializeField] private bool pulsoDeGrosor = true;
+    [SerializeField] private bool usarGrosorEnPixelesDelSprite = true;
+    [SerializeField, Range(0.5f, 6f)] private float grosorEnPixeles = 1.5f;
+    [SerializeField, Range(0.005f, 0.12f)] private float grosorBorde = 0.035f;
+    [SerializeField] private bool pulsoDeGrosor = false;
     [SerializeField] private bool teñirSpritePrincipal = false;
     [SerializeField, Range(0f, 0.8f)] private float intensidadTinteSprite = 0.25f;
 
@@ -69,11 +71,13 @@ public class IndicadorAtaque : MonoBehaviour
         objContenedor.transform.localScale = Vector3.one;
         contenedorContorno = objContenedor.transform;
 
+        float grosorInicial = ObtenerGrosorBase();
+
         for (int i = 0; i < 8; i++)
         {
             GameObject capa = new GameObject($"Borde_{i}");
             capa.transform.SetParent(contenedorContorno, false);
-            capa.transform.localPosition = (Vector3)(direccionesContorno[i] * grosorBorde);
+            capa.transform.localPosition = CalcularOffsetLocalCompensado(direccionesContorno[i], grosorInicial);
             capa.transform.localRotation = Quaternion.identity;
             capa.transform.localScale = Vector3.one;
 
@@ -86,6 +90,30 @@ public class IndicadorAtaque : MonoBehaviour
         }
 
         contornoCreado = true;
+    }
+
+    private float ObtenerGrosorBase()
+    {
+        if (usarGrosorEnPixelesDelSprite && srPrincipal != null && srPrincipal.sprite != null && srPrincipal.sprite.pixelsPerUnit > 0f)
+        {
+            return grosorEnPixeles / srPrincipal.sprite.pixelsPerUnit;
+        }
+        return grosorBorde;
+    }
+
+    private Vector3 CalcularOffsetLocalCompensado(Vector2 direccion, float grosorMundo)
+    {
+        if (srPrincipal == null) return (Vector3)(direccion * grosorMundo);
+
+        Vector3 escalaMundo = srPrincipal.transform.lossyScale;
+        float invX = Mathf.Abs(escalaMundo.x) > 0.0001f ? 1f / Mathf.Abs(escalaMundo.x) : 1f;
+        float invY = Mathf.Abs(escalaMundo.y) > 0.0001f ? 1f / Mathf.Abs(escalaMundo.y) : 1f;
+
+        return new Vector3(
+            direccion.x * grosorMundo * invX,
+            direccion.y * grosorMundo * invY,
+            0f
+        );
     }
 
     public void ConfigurarColorAviso(Color nuevoColor)
@@ -147,14 +175,13 @@ public class IndicadorAtaque : MonoBehaviour
                 ? velocidadParpadeo * Mathf.Lerp(0.85f, 1.45f, progreso)
                 : velocidadParpadeo;
 
-            // Ciclo triangular [0..1] cuantizado en pasos discretos (sin interpolación suave)
             float fase = Mathf.PingPong(t * freqActual * 0.35f, 1f);
             int indicePaso = Mathf.Min(pasos - 1, Mathf.FloorToInt(fase * pasos));
             float valorStep = indicePaso / (float)(pasos - 1);
 
             bool visibleEnEstePaso = valorStep > 0.001f || opacidadMinimaPaso > 0.001f;
 
-            float grosorActual = grosorBorde * multiplicadorEscala;
+            float grosorActual = ObtenerGrosorBase() * multiplicadorEscala;
             if (pulsoDeGrosor)
             {
                 grosorActual *= Mathf.Lerp(0.85f, 1.15f, valorStep);
@@ -176,7 +203,7 @@ public class IndicadorAtaque : MonoBehaviour
                 sr.flipY = srPrincipal.flipY;
                 sr.sortingLayerID = srPrincipal.sortingLayerID;
                 sr.sortingOrder = srPrincipal.sortingOrder - 1;
-                sr.transform.localPosition = (Vector3)(direccionesContorno[i] * grosorActual);
+                sr.transform.localPosition = CalcularOffsetLocalCompensado(direccionesContorno[i], grosorActual);
                 sr.color = colorBorde;
             }
 
