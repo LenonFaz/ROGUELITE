@@ -129455,6 +129455,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Espi
       objectReference: {fileID: 0}
+    - target: {fileID: 8193739701696520999, guid: c32769c75ac4b384d8d97ce06dca154e, type: 3}
+      propertyPath: disparosPorEspiral
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 8193739701696520999, guid: c32769c75ac4b384d8d97ce06dca154e, type: 3}
+      propertyPath: intervaloEntreDisparos
+      value: 0.09
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -140177,7 +140185,7 @@ Transform:
   m_GameObject: {fileID: 1843339086}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.047101974, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
