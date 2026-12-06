@@ -45,12 +45,9 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
     [SerializeField] private SpriteRenderer sprite;
-    [SerializeField] private AnimationClip aCaminarArriba;
-    [SerializeField] private AnimationClip aCaminarAbajo;
-    [SerializeField] private AnimationClip aPrepararCarga;
-    [SerializeField] private AnimationClip aCargaArriba;
-    [SerializeField] private AnimationClip aCargaAbajo;
-    [SerializeField] private AnimationClip aCargaDerecha;
+    [SerializeField] private AnimationClip aCaminarAdelante;
+    [SerializeField] private AnimationClip aCaminarAtras;
+    [SerializeField] private AnimationClip aAtaque;
 
     public float RangoDeteccion => rangoDet;
 
@@ -316,21 +313,9 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         switch (estado)
         {
             case Estado.Aviso:
-                if (Mathf.Abs(dirCarga.x) > 0.05f) sprite.flipX = dirCarga.x < 0f;
-                clip = aPrepararCarga;
-                break;
-
             case Estado.Cargando:
-                if (Mathf.Abs(dirCarga.x) >= Mathf.Abs(dirCarga.y))
-                {
-                    sprite.flipX = dirCarga.x < 0f;
-                    clip = aCargaDerecha;
-                }
-                else
-                {
-                    sprite.flipX = false;
-                    clip = dirCarga.y > 0f ? aCargaArriba : aCargaAbajo;
-                }
+                if (Mathf.Abs(dirCarga.x) > 0.05f) sprite.flipX = dirCarga.x < 0f;
+                clip = aAtaque;
                 break;
 
             case Estado.Acercando:
@@ -338,7 +323,7 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
                 if (Mathf.Abs(haciaJugador.x) > 0.05f) sprite.flipX = haciaJugador.x < 0f;
                 Vector2 velActual = GetVelocity();
                 bool mirandoArriba = velActual.sqrMagnitude > 0.05f ? velActual.y > 0f : haciaJugador.y > 0f;
-                clip = mirandoArriba ? aCaminarArriba : aCaminarAbajo;
+                clip = mirandoArriba ? aCaminarAtras : aCaminarAdelante;
                 break;
         }
 
@@ -432,7 +417,6 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
 
         void LateUpdate()
         {
-            // Si algún script de la bala la movió por transform.position en Update, corregimos su avance exacto
             if (!tieneRb || rbBala.bodyType == RigidbodyType2D.Kinematic)
             {
                 Vector3 posEsperada = ultimaPos + (Vector3)(direccion * velocidad * Time.deltaTime);
