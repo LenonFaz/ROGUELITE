@@ -151784,7 +151784,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 422b954f8213eec4d9b9d17b10f22ecc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PortalPiso
-  nombreSiguienteEscena: PISO 2
+  nombreSiguienteEscena: piso2
   indiceSiguienteEscena: 0
   requiereActivacionExterna: 0
   apagarAlSalir: 1
