@@ -536,7 +536,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SecuenciaMuerteJugador
   spriteJugador: {fileID: 0}
   animJugador: {fileID: 0}
-  clipMuerte: {fileID: 0}
+  clipMuerte: {fileID: 7400000, guid: efe303d4f71cf554e89af4ce4a9d3cce, type: 2}
   pausaInicialAntesAnim: 0.25
   duracionExtraPostAnim: 0.6
   duracionFadeFinalNegro: 0.85

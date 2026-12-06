@@ -261,13 +261,13 @@ MonoBehaviour:
   prefabBala: {fileID: 4829991713389630082, guid: 936d15bf493311a45b4cb7eb8530d630, type: 3}
   puntoDisparo: {fileID: 474077342245135098}
   brazosEspiral: 1
-  disparosPorEspiral: 14
-  intervaloEntreDisparos: 0.07
+  disparosPorEspiral: 12
+  intervaloEntreDisparos: 0.09
   pasoAngularPorDisparo: 28
   alternarSentidoGiro: 1
-  velocidadBala: 5
-  curvaturaTrayectoria: 30
-  tiempoAnticipacion: 0.6
+  velocidadBala: 4
+  curvaturaTrayectoria: 55.6
+  tiempoAnticipacion: 0.8
   cooldownEntreEspirales: 0.7
   sprite: {fileID: 0}
   anim: {fileID: 3382309005417959267}
