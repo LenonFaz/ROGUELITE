@@ -164,12 +164,12 @@ MonoBehaviour:
   retrasoDestruccionAlMorir: 0
   conservarObjetoAlMorir: 0
   colorDestelloGolpe: {r: 1, g: 1, b: 1, a: 1}
-  duracionDestelloEnemigo: 0.5
-  duracionDestelloJugador: 0.09
+  duracionDestelloEnemigo: 0.2
+  duracionDestelloJugador: 0.1
   colorSangre: {r: 0.78, g: 0.06, b: 0.1, a: 1}
-  cantidadParticulasGolpe: 14
-  cantidadParticulasMuerte: 24
-  fuerzaChorroSangre: 1
+  cantidadParticulasGolpe: 12
+  cantidadParticulasMuerte: 22
+  fuerzaChorroSangre: 5
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
