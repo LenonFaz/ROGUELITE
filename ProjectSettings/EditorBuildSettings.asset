@@ -11,30 +11,36 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/gameRe/Scenes/PISO 1.unity
     guid: 1e5e87779636b9f4a9162652bdea34d7
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 0
-    path: Assets/Scenes/SceneMago.unity
-    guid: 6120c23610d44dc469f61485b2cc3446
   - enabled: 1
-    path: Assets/gameRe/Scenes/deleteddddd/PISO 2.1.unity
-    guid: a8c3fba80874966478f4b3049515ae83
+    path: Assets/gameRe/Scenes/piso2.unity
+    guid: 77c69fba9f401554a81a64af9c17ed60
   - enabled: 1
-    path: Assets/gameRe/Scenes/deleteddddd/PISO 2.unity
-    guid: 856986eb3687a1c4088553d9cc38dc47
+    path: Assets/gameRe/Scenes/piso2 y medio.unity
+    guid: f17a1837e71863848a24cb56bcac6a4e
   - enabled: 1
     path: Assets/gameRe/Scenes/pisoprejefe.unity
     guid: 26cc51215d582444caffa48e2d677a51
   - enabled: 1
     path: Assets/gameRe/Scenes/PISO3.unity
     guid: 8c5de2d46a6dfa2429dac4a1c6421a02
-  - enabled: 0
-    path: Assets/gameRe/Scenes/GOPISO2.unity
-    guid: 21f312e29e1c6a947ae6ec321d81a2f1
   - enabled: 1
     path: Assets/gameRe/Scenes/Victoria.unity
     guid: ad735b891d18cda4fbe48e7a6c5f73e9
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 0
+    path: Assets/Scenes/SceneMago.unity
+    guid: 6120c23610d44dc469f61485b2cc3446
+  - enabled: 0
+    path: Assets/gameRe/Scenes/deleteddddd/PISO 2.1.unity
+    guid: a8c3fba80874966478f4b3049515ae83
+  - enabled: 0
+    path: Assets/gameRe/Scenes/deleteddddd/PISO 2.unity
+    guid: 856986eb3687a1c4088553d9cc38dc47
+  - enabled: 0
+    path: Assets/gameRe/Scenes/GOPISO2.unity
+    guid: 21f312e29e1c6a947ae6ec321d81a2f1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
