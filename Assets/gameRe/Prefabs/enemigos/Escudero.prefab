@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 6934018678743831973}
   - component: {fileID: 2124992928678294718}
   - component: {fileID: 7778136178810169812}
+  - component: {fileID: 8883746738509813049}
   m_Layer: 3
   m_Name: Escudero
   m_TagString: Untagged
@@ -167,6 +168,7 @@ MonoBehaviour:
   velocidadBalaLateral: 4
   separacionLateralOrigen: 0
   indicador: {fileID: 0}
+  audioEntidad: {fileID: 0}
   anim: {fileID: 0}
   sprite: {fileID: 0}
   aCaminarArriba: {fileID: 0}
@@ -199,6 +201,7 @@ MonoBehaviour:
   cantidadParticulasGolpe: 12
   cantidadParticulasMuerte: 22
   fuerzaChorroSangre: 5
+  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -337,3 +340,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
   intensidadDeformacion: 0.8
   velocidadRetorno: 16
+--- !u!114 &8883746738509813049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7164333299462811464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
+  alRecibirDanio:
+    clips:
+    - {fileID: 8300000, guid: 3040a7361f806514d978935ffa99b72f, type: 3}
+    volumen: 1.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alMorir:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alGolpear:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alHacerDash:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopPocaVida:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  alCargarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alLanzarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopAtaqueContinuo:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  ataquesExtra: []

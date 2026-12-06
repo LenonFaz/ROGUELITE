@@ -39,6 +39,11 @@ public class Jugador : MonoBehaviour
     [SerializeField] private AnimationClip aDashUp;
     [SerializeField] private AnimationClip aDashRight;
 
+    [Header("Audio Configurable")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+    [SerializeField, Min(1), Tooltip("Vida igual o menor a este valor activará el loop de poca vida.")]
+    private int umbralPocaVida = 1;
+
     [Header("Referencias")]
     [SerializeField] private Vida vida;
     [SerializeField] private Empuje empuje;
@@ -92,8 +97,14 @@ public class Jugador : MonoBehaviour
         if (!vida) TryGetComponent(out vida);
         if (!empuje) TryGetComponent(out empuje);
         if (!ataque) TryGetComponent(out ataque);
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
 
         velBase = vel;
+    }
+
+    public void NotificarSonidoGolpe()
+    {
+        if (audioEntidad != null) audioEntidad.ReproducirGolpe();
     }
 
     public void CambiarVelocidad(float nuevaVel) => vel = nuevaVel;
@@ -204,6 +215,12 @@ public class Jugador : MonoBehaviour
 
     void Update()
     {
+        if (audioEntidad != null && vida != null)
+        {
+            bool pocaVidaActiva = vida.VidaActual > 0 && vida.VidaActual <= umbralPocaVida;
+            audioEntidad.ControlarLoopPocaVida(pocaVidaActiva);
+        }
+
         if (encadenado)
         {
             if (clipForzadoEncadenado == null && spriteForzadoEncadenado != null && sprite != null)
@@ -261,6 +278,11 @@ public class Jugador : MonoBehaviour
         tDash = durDash;
         tCdDash = cdDash;
         tResidual = 0f;
+
+        if (audioEntidad != null)
+        {
+            audioEntidad.ReproducirDash();
+        }
 
         dirDash = inputMov.sqrMagnitude > 0.01f ? inputMov.normalized : ultimaDir;
 

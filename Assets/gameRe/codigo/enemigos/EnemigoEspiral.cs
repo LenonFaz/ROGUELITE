@@ -43,6 +43,9 @@ public class EnemigoEspiral : MonoBehaviour
     [SerializeField, Min(0.05f)] private float tiempoAnticipacion = 0.5f;
     [SerializeField, Min(0.4f)] private float cooldownEntreEspirales = 2.0f;
 
+    [Header("Audio Configurable")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Referencias Opcionales")]
     [SerializeField] private SpriteRenderer sprite;
     [SerializeField] private Animator anim;
@@ -82,11 +85,7 @@ public class EnemigoEspiral : MonoBehaviour
         if (!vida) TryGetComponent(out vida);
         if (!empuje) TryGetComponent(out empuje);
         if (!indicadorAtaque) indicadorAtaque = GetComponentInChildren<IndicadorAtaque>();
-
-        if (prefabBala == null)
-        {
-            Debug.LogWarning($"[EnemigoEspiral] '{name}' no tiene asignado 'Prefab Bala' en el Inspector.", this);
-        }
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
 
         timerCooldown = Random.Range(0.3f, Mathf.Max(0.4f, cooldownEntreEspirales * 0.6f));
         ladoDashPreferido = Random.value > 0.5f ? 1 : -1;
@@ -198,6 +197,8 @@ public class EnemigoEspiral : MonoBehaviour
             dirDashActual = ElegirDireccionDashLibre();
             if (dirDashActual.sqrMagnitude > 0.01f)
             {
+                if (audioEntidad != null) audioEntidad.ReproducirDash();
+
                 dasheando = true;
                 float tDash = 0f;
                 float tRes = 0f;
@@ -230,10 +231,8 @@ public class EnemigoEspiral : MonoBehaviour
 
         if (tiempoAnticipacion > 0f && (vida == null || vida.VidaActual > 0))
         {
-            if (indicadorAtaque != null)
-            {
-                indicadorAtaque.MostrarAviso(tiempoAnticipacion);
-            }
+            if (indicadorAtaque != null) indicadorAtaque.MostrarAviso(tiempoAnticipacion);
+            if (audioEntidad != null) audioEntidad.ReproducirCargaAtaque();
 
             AlPrepararAtaque?.Invoke();
             yield return new WaitForSeconds(tiempoAnticipacion);
@@ -253,6 +252,8 @@ public class EnemigoEspiral : MonoBehaviour
             for (int i = 0; i < disparosPorEspiral; i++)
             {
                 if (vida != null && vida.VidaActual <= 0) break;
+
+                if (audioEntidad != null) audioEntidad.ReproducirLanzamientoAtaque();
 
                 Vector3 origen = puntoDisparo != null ? puntoDisparo.position : transform.position;
 

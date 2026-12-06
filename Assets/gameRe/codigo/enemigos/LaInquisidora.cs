@@ -34,6 +34,9 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     [SerializeField, Min(0.1f)] private float tiempoAvisoAntesAtaque = 0.45f;
     [SerializeField] private Color colorDestelloJefe = new Color(1f, 0.15f, 0.35f, 0.95f);
 
+    [Header("Audio Configurable")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Cinemática y Diálogo de Inicio")]
     [SerializeField] private bool esperarTriggerDialogoInicial = true;
     [SerializeField] private LineaDialogoJefe[] dialogosInicio = new LineaDialogoJefe[]
@@ -200,6 +203,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         TryGetComponent(out vida);
         TryGetComponent(out empuje);
         if (!TryGetComponent(out indicador)) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
         if (!anim) TryGetComponent(out anim);
 
         indicador.ConfigurarColorAviso(colorDestelloJefe);
@@ -257,6 +261,11 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         vida.AlMorir.AddListener(EjecutarDerrota);
         timerCdDash = cdDash;
         timerPausaAtaque = 1f;
+    }
+
+    private void TocarAudioJefe(string clave)
+    {
+        if (audioEntidad != null) audioEntidad.ReproducirPorNombre(clave);
     }
 
     public void IniciarSecuenciaIntro()
@@ -471,6 +480,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         if (vida.VidaActual <= vida.VidaMaxima * 0.5f)
         {
             enFase2 = true;
+            TocarAudioJefe("CambioFase2");
             StopAllCoroutines();
             indicador.CancelarAviso();
             LimpiarYApagarLienzoPrincipal();
@@ -562,6 +572,8 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         dasheando = true;
         timerCdDash = cdDash;
 
+        if (audioEntidad != null) audioEntidad.ReproducirDash();
+
         Vector2 haciaJugador = ((Vector2)player.position - (Vector2)transform.position).normalized;
         Vector2 perpendicular = new Vector2(-haciaJugador.y, haciaJugador.x) * (Random.value > 0.5f ? 1f : -1f);
         dirDash = (haciaJugador * 0.6f + perpendicular * 0.4f).normalized;
@@ -599,6 +611,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
         ReproducirAnim(aPrepararMeleeGrande);
+        TocarAudioJefe("MeleeGrande_Prep");
 
         Vector2 dirAtaque = player != null ? ((Vector2)player.position - (Vector2)transform.position).normalized : Vector2.down;
         if (dirAtaque == Vector2.zero) dirAtaque = Vector2.down;
@@ -624,6 +637,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         }
 
         ReproducirAnim(aLanzarMeleeGrande);
+        TocarAudioJefe("MeleeGrande_Golpe");
         rb.linearVelocity = dirAtaque * 5f;
 
         Vector2 centro = (Vector2)transform.position + dirAtaque * offsetMeleeGrande;
@@ -645,6 +659,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ejecutandoAccion = true;
         velObjetivo = Vector2.zero;
         ReproducirAnim(aPrepararRadialZigZag);
+        TocarAudioJefe("ZigZag_Prep");
 
         MostrarDestelloJefe(tiempoAvisoAntesAtaque);
         yield return new WaitForSeconds(tiempoAvisoAntesAtaque);
@@ -653,6 +668,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         {
             if (vencida) { FinalizarAccion(); yield break; }
 
+            TocarAudioJefe("ZigZag_Oleada");
             float desfase = o * (180f / balasPorOleadaZigZag);
             for (int i = 0; i < balasPorOleadaZigZag; i++)
             {
@@ -679,6 +695,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ejecutandoAccion = true;
         velObjetivo = Vector2.zero;
         ReproducirAnim(aLanzarMetralleta);
+        TocarAudioJefe("Metralleta_Prep");
 
         MostrarDestelloJefe(tiempoAvisoAntesAtaque);
         yield return new WaitForSeconds(tiempoAvisoAntesAtaque);
@@ -687,6 +704,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         {
             if (vencida || player == null) { FinalizarAccion(); yield break; }
 
+            TocarAudioJefe("Metralleta_Disparo");
             Vector3 origen = puntoDisparo != null ? puntoDisparo.position : transform.position;
             Vector2 haciaJugador = ((Vector2)player.position - (Vector2)origen).normalized;
             float anguloBase = Mathf.Atan2(haciaJugador.y, haciaJugador.x) * Mathf.Rad2Deg;
@@ -708,6 +726,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     {
         ejecutandoAccion = true;
         ReproducirAnim(aCargarMeleeLargo);
+        TocarAudioJefe("SuperMelee_Carga");
 
         MostrarDestelloJefe(tiempoCargaSuperMelee);
         srLienzo.enabled = true;
@@ -756,6 +775,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
         ReproducirAnim(aLanzarMeleeLargo);
+        TocarAudioJefe("SuperMelee_Golpe");
 
         Vector2 centroImpacto = (Vector2)transform.position + dirApuntado * offsetSuperMelee;
         float anguloFinal = Mathf.Atan2(dirApuntado.y, dirApuntado.x) * Mathf.Rad2Deg;
@@ -843,6 +863,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
         ReproducirAnim(aModoInvulnerable);
+        TocarAudioJefe("InvocarGhouls_Sello");
 
         vida.ActivarInvulnerabilidad(duracionInvulnerableInvocacion);
         if (empuje != null)
@@ -886,6 +907,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
 
         if (!vencida)
         {
+            TocarAudioJefe("InvocarGhouls_Spawn");
             for (int i = 0; i < 3; i++)
             {
                 SpawnearGhoulEnPosicion(posicionesSpawn[i]);
@@ -943,6 +965,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ejecutandoAccion = true;
         velObjetivo = Vector2.zero;
         ReproducirAnim(aLanzarPatronesTouhou);
+        TocarAudioJefe("Touhou_Prep");
 
         MostrarDestelloJefe(tiempoAvisoAntesAtaque);
         yield return new WaitForSeconds(tiempoAvisoAntesAtaque);
@@ -953,6 +976,8 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         for (int o = 0; o < oleadasTouhou; o++)
         {
             if (vencida) { FinalizarAccion(); yield break; }
+
+            TocarAudioJefe("Touhou_Oleada");
 
             if (tipoPatron == 0)
             {
@@ -991,6 +1016,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
         ReproducirAnim(aLanzarCuadriculaLaser);
+        TocarAudioJefe("Cuadricula_Casteo");
 
         MostrarDestelloJefe(tiempoCasteoCuadricula);
         StartCoroutine(RutinaCicloVidaCuadricula());
@@ -1051,6 +1077,8 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             AplicarLienzoCuadricula();
             yield return null;
         }
+
+        TocarAudioJefe("Cuadricula_Laser");
 
         timer = 0f;
         float timerDanio = 0f;

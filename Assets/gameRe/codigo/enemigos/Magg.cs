@@ -28,6 +28,9 @@ public class Magg : MonoBehaviour, IRangoDeteccion
     [SerializeField, Min(0f)] private float velocidadBala = 8f;
     [SerializeField, Min(1)] private int danioBala = 1;
 
+    [Header("Audio")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
     [SerializeField] private SpriteRenderer sprite;
@@ -67,6 +70,7 @@ public class Magg : MonoBehaviour, IRangoDeteccion
         TryGetComponent(out aturdido);
         TryGetComponent(out empuje);
         if (!TryGetComponent(out indicador)) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
 
         if (!anim) TryGetComponent(out anim);
         if (!sprite) TryGetComponent(out sprite);
@@ -119,6 +123,7 @@ public class Magg : MonoBehaviour, IRangoDeteccion
     {
         preparandose = true;
         indicador.MostrarAviso(tiempoAnticipacion);
+        if (audioEntidad != null) audioEntidad.ReproducirCargaAtaque();
 
         yield return new WaitForSeconds(tiempoAnticipacion);
 
@@ -139,6 +144,7 @@ public class Magg : MonoBehaviour, IRangoDeteccion
                 yield break;
             }
 
+            if (audioEntidad != null) audioEntidad.ReproducirLanzamientoAtaque();
             DispararBalaImprecisa();
 
             if (i < cantidadBalas - 1 && intervaloEntreBalas > 0f)

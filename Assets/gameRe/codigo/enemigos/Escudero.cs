@@ -39,8 +39,9 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
     [SerializeField, Min(0.1f)] private float velocidadBalaLateral = 2.5f;
     [SerializeField, Min(0f)] private float separacionLateralOrigen = 0.25f;
 
-    [Header("Indicador de Ataque")]
+    [Header("Indicador y Audio")]
     [SerializeField] private IndicadorAtaque indicador;
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
 
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
@@ -80,6 +81,7 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         TryGetComponent(out empuje);
         if (!indicador) indicador = GetComponentInChildren<IndicadorAtaque>();
         if (!indicador) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
         if (!anim) TryGetComponent(out anim);
         if (!sprite) TryGetComponent(out sprite);
     }
@@ -129,10 +131,8 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
                     dirCarga = ((Vector2)player.position - (Vector2)transform.position).normalized;
                     if (dirCarga.sqrMagnitude < 0.001f) dirCarga = Vector2.down;
 
-                    if (indicador != null)
-                    {
-                        indicador.MostrarAviso(tiempoAviso);
-                    }
+                    if (indicador != null) indicador.MostrarAviso(tiempoAviso);
+                    if (audioEntidad != null) audioEntidad.ReproducirCargaAtaque();
                 }
                 break;
 
@@ -179,6 +179,8 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
         distanciaAcumuladaRastro = distanciaEntreBalasRastro * 0.5f;
         ultimaPosicionRastro = transform.position;
 
+        if (audioEntidad != null) audioEntidad.ReproducirLanzamientoAtaque();
+
         if (GestorGameFeel.Instancia != null)
         {
             GestorGameFeel.Instancia.SacudirCamara(0.18f);
@@ -213,6 +215,8 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
 
     private void DispararBalasLaterales()
     {
+        if (audioEntidad != null) audioEntidad.ReproducirPorNombre("BalaLateral");
+
         Vector2 frente = dirCarga.sqrMagnitude > 0.001f ? dirCarga.normalized : Vector2.down;
         Vector2 izquierda = new Vector2(-frente.y, frente.x);
         Vector2 derecha = new Vector2(frente.y, -frente.x);
@@ -297,9 +301,10 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
     {
         SetVelocity(Vector2.zero);
 
-        if (impactoContraPared && GestorGameFeel.Instancia != null)
+        if (impactoContraPared)
         {
-            GestorGameFeel.Instancia.SacudirCamara(0.32f);
+            if (audioEntidad != null) audioEntidad.ReproducirPorNombre("ChoquePared");
+            if (GestorGameFeel.Instancia != null) GestorGameFeel.Instancia.SacudirCamara(0.32f);
         }
 
         estado = Estado.Recuperando;
@@ -432,7 +437,6 @@ public class Escudero : MonoBehaviour, IRangoDeteccion
 
         void LateUpdate()
         {
-            // Si algún script de la bala la movió por transform.position en Update, corregimos su avance exacto
             if (!tieneRb || rbBala.bodyType == RigidbodyType2D.Kinematic)
             {
                 Vector3 posEsperada = ultimaPos + (Vector3)(direccion * velocidad * Time.deltaTime);
