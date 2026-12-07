@@ -134,6 +134,14 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     };
     [SerializeField] private PortalSalida portalSalida;
 
+    [Header("Audio de Diálogo")]
+    [SerializeField] private AudioClip[] clipsTextoDialogo;
+    [SerializeField] private AudioClip clipAvanzarDialogo;
+    [SerializeField, Min(1)] private int cadaCuantasLetrasSonido = 2;
+    [SerializeField, Range(0f, 1f)] private float volumenTextoDialogo = 0.55f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMinTexto = 0.94f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMaxTexto = 1.08f;
+
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
     [SerializeField] private AnimationClip aCaminarAbajo;
@@ -1374,7 +1382,10 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             portalSalida.EncenderPortal();
         }
     }
-
+    private void ReproducirSonidoLetra()
+    {
+        Sonido.TocarAleatorio(clipsTextoDialogo, volumenTextoDialogo, pitchMinTexto, pitchMaxTexto, 0.03f);
+    }
     private IEnumerator ReproducirLineasDialogo(LineaDialogoJefe[] lineas)
     {
         if (lineas == null || lineas.Length == 0 || panelDialogoUI == null) yield break;
@@ -1421,11 +1432,22 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             }
 
             string linea = actual.texto;
+            int contadorSonidoLetra = 0;
             yield return null;
 
             for (int c = 0; c < linea.Length; c++)
             {
-                if (textoContenidoUI != null) textoContenidoUI.text += linea[c];
+                char caracter = linea[c];
+                if (textoContenidoUI != null) textoContenidoUI.text += caracter;
+
+                if (!char.IsWhiteSpace(caracter))
+                {
+                    if (contadorSonidoLetra == 0)
+                    {
+                        ReproducirSonidoLetra();
+                    }
+                    contadorSonidoLetra = (contadorSonidoLetra + 1) % Mathf.Max(1, cadaCuantasLetrasSonido);
+                }
 
                 float t = tiempoPorLetra;
                 bool saltar = false;
@@ -1456,6 +1478,11 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             while (!PresionoAvanzarDialogo())
             {
                 yield return null;
+            }
+
+            if (clipAvanzarDialogo != null)
+            {
+                Sonido.Tocar(clipAvanzarDialogo, volumenTextoDialogo, 0.96f, 1.04f);
             }
         }
 

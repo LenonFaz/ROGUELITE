@@ -21,8 +21,8 @@ GameObject:
   - component: {fileID: 3224645154452167972}
   - component: {fileID: 1381247087919100914}
   - component: {fileID: 899174175181809361}
-  - component: {fileID: 4228825645288734731}
   - component: {fileID: 6063861039196390580}
+  - component: {fileID: 8407987723965741542}
   m_Layer: 6
   m_Name: player
   m_TagString: Player
@@ -541,25 +541,26 @@ MonoBehaviour:
   spriteJugador: {fileID: 0}
   animJugador: {fileID: 0}
   clipMuerte: {fileID: 7400000, guid: efe303d4f71cf554e89af4ce4a9d3cce, type: 2}
-  pausaInicialAntesAnim: 0.25
-  duracionExtraPostAnim: 0.6
+  camaraObjetivo: {fileID: 0}
+  pausaImpactoInicial: 0.16
+  duracionDesintegracion: 1.1
+  duracionPostDesintegracion: 0.4
   duracionFadeFinalNegro: 0.85
   colorFondoMuerte: {r: 0, g: 0, b: 0, a: 1}
+  usarHazDeLuz: 1
+  pixelesPorUnidad: 32
+  anchoHazUnidades: 3
+  altoHazUnidades: 14
+  offsetHaz: {x: 0, y: -0.35}
+  colorHazExterior: {r: 0, g: 0.5999999, b: 1, a: 1}
+  colorHazNucleo: {r: 1, g: 1, b: 1, a: 1}
+  colorDesintegracion: {r: 0, g: 0, b: 0, a: 1}
+  maxParticulasLuz: 100
+  hacerZoomCamara: 1
+  factorZoomFinal: 0.6
+  intensidadSacudidaGolpe: 0.25
+  intensidadVibracion: 0.03
   nombreEscenaAlMorir: 
---- !u!114 &4228825645288734731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1374719718505522085}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
-  intensidadDeformacion: 0.32
-  velocidadRetorno: 17
 --- !u!114 &6063861039196390580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -575,21 +576,26 @@ MonoBehaviour:
   alRecibirDanio:
     clips:
     - {fileID: 8300000, guid: bebfb6f0022c7c543a8b196f72abbb40, type: 3}
-    volumen: 0.7
+    volumen: 0.6
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04
   alMorir:
-    clips: []
-    volumen: 0.9
+    clips:
+    - {fileID: 8300000, guid: 440f1b213a4330c4b80074446b936573, type: 3}
+    - {fileID: 8300000, guid: 77a4346a796e207478b2cf64fa37bcc1, type: 3}
+    - {fileID: 8300000, guid: c73084397ba6b944d854ee7463a8862c, type: 3}
+    volumen: 0.4
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04
   alGolpear:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
+    clips:
+    - {fileID: 8300000, guid: cdfb6027e6628d8439d98dc0184792c1, type: 3}
+    - {fileID: 8300000, guid: 7db006a9d060d61468e3cc27d155b422, type: 3}
+    volumen: 0.03
+    pitchMin: 1.205
+    pitchMax: 1.434
     cooldownEntreSonidos: 0.04
   alHacerDash:
     clips: []
@@ -620,3 +626,17 @@ MonoBehaviour:
     pitch: 1
     spatialBlend: 0
   ataquesExtra: []
+--- !u!114 &8407987723965741542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374719718505522085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
+  intensidadDeformacion: 0.8
+  velocidadRetorno: 16

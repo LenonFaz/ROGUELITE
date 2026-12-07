@@ -122160,272 +122160,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 652ac04073b1b904190b94d929b8a1bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Vida
---- !u!1 &360925276
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 360925279}
-  - component: {fileID: 360925278}
-  - component: {fileID: 360925277}
-  m_Layer: 0
-  m_Name: ' EVENTOCADENAPA'
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &360925277
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 360925276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 700d3beaa0588464b923dbfb06921f89, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EventoEncadenado
-  activarCinematicaPrevia: 1
-  npcTransform: {fileID: 0}
-  offsetEntradaArriba: {x: 0, y: 6.2}
-  offsetParadaFrenteJugador: {x: 0, y: 2}
-  velocidadMovimientoNPC: 2.3
-  animNPC: {fileID: 0}
-  clipNPCMover: {fileID: 0}
-  clipNPCHablar: {fileID: 0}
-  panelDialogo: {fileID: 0}
-  imagenRetratoUI: {fileID: 0}
-  textoNombreUI: {fileID: 0}
-  textoContenidoUI: {fileID: 0}
-  iconoContinuarEspacioUI: {fileID: 0}
-  mostrarIconoSoloAlTerminarLinea: 0
-  tiempoPorLetra: 0.03
-  lineasDialogo:
-  - nombreHablante: Inqusidora
-    ilustracionHablante: {fileID: 1214239739987324333, guid: a253445570d40ac43a7b5e9b54783dcc, type: 3}
-    voltearIlustracionX: 1
-    offsetIlustracion: {x: 0, y: 0}
-    texto: 'Ha pasado un tiempo desde mi ultima visita verdad? '
-  - nombreHablante: Inquisidora
-    ilustracionHablante: {fileID: -4085576754481220706, guid: a74f9091e0bac674ebfbc9e99ddef4d8, type: 3}
-    voltearIlustracionX: 1
-    offsetIlustracion: {x: 0, y: 0}
-    texto: Oh vamos no me mires asi, sera la ultima vez que nos veamos de todas formas,
-      ya no te queda casi nada de energia para quitarte..
-  - nombreHablante: Azael
-    ilustracionHablante: {fileID: 21300000, guid: ca3e987213ce0f04ab63c1c657767b43, type: 3}
-    voltearIlustracionX: 0
-    offsetIlustracion: {x: 0, y: 0}
-    texto: Crees que ya has ganado?
-  - nombreHablante: Azael
-    ilustracionHablante: {fileID: 21300000, guid: 0d165a0a776f8d440bdf3147db64a524, type: 3}
-    voltearIlustracionX: 0
-    offsetIlustracion: {x: 0, y: 0}
-    texto: Estas cadenas no me detendran por siempre, y apenas sea libre tu seras
-      la primera persona que visite
-  - nombreHablante: Inquisidora
-    ilustracionHablante: {fileID: 1214239739987324333, guid: a253445570d40ac43a7b5e9b54783dcc, type: 3}
-    voltearIlustracionX: 0
-    offsetIlustracion: {x: 0, y: 0}
-    texto: Ya deja eso, esa broma dejo de ser divertida hace bastante tiempo...
-  objetoAvisoMover: {fileID: 0}
-  objetoAvisoAtacar: {fileID: 0}
-  objetoAvisoDash: {fileID: 0}
-  duracionFadeAviso: 1.2
-  tiempoVisibleAviso: 1.8
-  pausaEntreAvisos: 0.35
-  pixelesPorUnidad: 32
-  grosorEnPixeles: 1
-  segmentosPorCadena: 16
-  iteracionesRigidez: 3
-  colorCadenaIntacta: {r: 0.9960785, g: 0.18431373, b: 0.18431373, a: 1}
-  colorCadenaDebilitada: {r: 1, g: 1, b: 1, a: 1}
-  gravedadCadena: {x: 0, y: -9}
-  amortiguacion: 0.94
-  factorHolguraInicial: 0.95
-  factorHolguraDebilitada: 1.05
-  sortingOrderCadenas: -1
-  cadenas:
-  - nombre: 0. Mov Arriba (W)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: -3.44, y: 2.44}
-    offsetEnJugador: {x: -0.09, y: 0.23}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 1. Mov Abajo (S)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: -3.44, y: -2.2}
-    offsetEnJugador: {x: -0.04, y: -0.2}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 2. Mov Izquierda (A)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: -3.44, y: 1.96}
-    offsetEnJugador: {x: -0.17, y: 0.1}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 3. Mov Derecha (D)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 3.56, y: 1.86}
-    offsetEnJugador: {x: 0.23, y: 0.1}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 4. Atk Arriba (Flecha Arriba)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 3.56, y: 2.48}
-    offsetEnJugador: {x: 0.15, y: 0.23}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 5. Atk Abajo (Flecha Abajo)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 3.57, y: -2.12}
-    offsetEnJugador: {x: 0.09, y: -0.16}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 6. Atk Izquierda (Flecha Izq)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: -3.44, y: -1.59}
-    offsetEnJugador: {x: -0.16, y: -0.13}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 7. Atk Derecha (Flecha Der)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 3.54, y: -1.64}
-    offsetEnJugador: {x: 0.21, y: -0.12}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  - nombre: 8. Dash Final (Espacio)
-    puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 0.06, y: -3.84}
-    offsetEnJugador: {x: 0.06, y: 0}
-    nodosActuales: []
-    nodosPrevios: []
-    longitudSegmento: 0
-    activa: 0
-    debilitada: 0
-    timerLatigazo: 0
-  pulsosPorDireccion: 2
-  centrarJugadorEnTrigger: 0
-  impulsarConDashAlLiberarse: 1
-  spriteJugadorEncadenado: {fileID: 4705137442845728074, guid: 649f3b3e75e960a4db58272af4e144c8, type: 3}
-  animJugadorEncadenado: {fileID: 0}
-  distanciaTiron: 0.15
-  duracionTiron: 0.16
-  intensidadVibracion: 0.06
-  emitirParticulas: 1
-  AlIniciarCinematica:
-    m_PersistentCalls:
-      m_Calls: []
-  AlIniciarQTECadenas:
-    m_PersistentCalls:
-      m_Calls: []
-  AlDebilitarUnaCadena:
-    m_PersistentCalls:
-      m_Calls: []
-  AlRomperUnaCadena:
-    m_PersistentCalls:
-      m_Calls: []
-  AlLiberarsePorCompleto:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!61 &360925278
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 360925276}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 3.16, y: 2.86}
-  m_EdgeRadius: 0
---- !u!4 &360925279
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 360925276}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.93, y: -5.59, z: -2.24}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &371581676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -122757,11 +122491,6 @@ MonoBehaviour:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2784941799141906057, guid: 21a292c7607a9e249b82e4805a2b20a4, type: 3}
   m_PrefabInstance: {fileID: 436550604}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &499133735 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1374719718505522085, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
-  m_PrefabInstance: {fileID: 941517409}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &537105642
 PrefabInstance:
@@ -129016,10 +128745,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 899174175181809361, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
-      propertyPath: nombreEscenaAlMorir
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 1374719718505522085, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: m_Name
       value: player
@@ -129068,6 +128793,10 @@ PrefabInstance:
       propertyPath: duracionDestelloJugador
       value: 0.1
       objectReference: {fileID: 0}
+    - target: {fileID: 6063861039196390580, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
+      propertyPath: 'alLanzarAtaque.clips.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 7db006a9d060d61468e3cc27d155b422, type: 3}
     - target: {fileID: 6917348181632253389, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: radioBase
       value: 3
@@ -129086,11 +128815,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8701397085188779640, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 45.96
+      value: 0.9599991
       objectReference: {fileID: 0}
     - target: {fileID: 8701397085188779640, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -7.3339996
+      value: 2.2200003
       objectReference: {fileID: 0}
     - target: {fileID: 8701397085188779640, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -129127,10 +128856,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1374719718505522085, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1767776606}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
 --- !u!1001 &975110804
 PrefabInstance:
@@ -140815,20 +140541,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8701397085188779640, guid: 867a6b964b6187e4d8b1c7f7afc034e3, type: 3}
   m_PrefabInstance: {fileID: 941517409}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1767776606
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 499133735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
-  intensidadDeformacion: 0.32
-  velocidadRetorno: 16
 --- !u!1001 &1798602367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -171156,7 +170868,6 @@ SceneRoots:
   - {fileID: 1633965940}
   - {fileID: 1108202852}
   - {fileID: 569415381}
-  - {fileID: 360925279}
   - {fileID: 1671627628}
   - {fileID: 1920698096}
   - {fileID: 1416394482}

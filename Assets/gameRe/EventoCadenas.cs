@@ -5,6 +5,7 @@ using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
+using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(Collider2D))]
 public class EventoCadenas : MonoBehaviour
@@ -60,6 +61,14 @@ public class EventoCadenas : MonoBehaviour
         new LineaDialogo { nombreHablante = "???", texto = "..." }
     };
 
+    [Header("Audio de Diálogo")]
+    [SerializeField] private AudioClip[] clipsTextoDialogo;
+    [SerializeField] private AudioClip clipAvanzarDialogo;
+    [SerializeField, Min(1)] private int cadaCuantasLetrasSonido = 2;
+    [SerializeField, Range(0f, 1f)] private float volumenTextoDialogo = 0.55f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMinTexto = 0.94f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMaxTexto = 1.08f;
+
     [Header("2. Sprites Animados de Tutorial (Aseprite)")]
     [SerializeField] private GameObject objetoAvisoMover;
     [SerializeField] private GameObject objetoAvisoAtacar;
@@ -80,6 +89,12 @@ public class EventoCadenas : MonoBehaviour
     [SerializeField, Range(0.95f, 1.4f)] private float factorHolguraInicial = 1.06f;
     [SerializeField, Range(1.05f, 1.6f)] private float factorHolguraDebilitada = 1.22f;
     [SerializeField] private int sortingOrderCadenas = 15;
+
+    [Header("Audio de Cadenas (Tirón y Rotura)")]
+    [SerializeField] private AudioClip[] clipsTironCadena;
+    [SerializeField, Range(0f, 1f)] private float volumenTironCadena = 0.8f;
+    [SerializeField] private AudioClip[] clipsRomperCadena;
+    [SerializeField, Range(0f, 1f)] private float volumenRomperCadena = 0.95f;
 
     [Header("Las 9 Cadenas y sus Anclajes")]
     [SerializeField] private CadenaFisica[] cadenas = new CadenaFisica[9]
@@ -438,11 +453,22 @@ public class EventoCadenas : MonoBehaviour
                 }
 
                 string linea = actual.texto;
+                int contadorSonidoLetra = 0;
                 yield return null;
 
                 for (int c = 0; c < linea.Length; c++)
                 {
-                    if (textoContenidoUI != null) textoContenidoUI.text += linea[c];
+                    char caracter = linea[c];
+                    if (textoContenidoUI != null) textoContenidoUI.text += caracter;
+
+                    if (!char.IsWhiteSpace(caracter))
+                    {
+                        if (contadorSonidoLetra == 0)
+                        {
+                            ReproducirSonidoLetra();
+                        }
+                        contadorSonidoLetra = (contadorSonidoLetra + 1) % Mathf.Max(1, cadaCuantasLetrasSonido);
+                    }
 
                     float t = tiempoPorLetra;
                     bool saltar = false;
@@ -474,6 +500,11 @@ public class EventoCadenas : MonoBehaviour
                 {
                     yield return null;
                 }
+
+                if (clipAvanzarDialogo != null)
+                {
+                    Sonido.Tocar(clipAvanzarDialogo, volumenTextoDialogo, 0.96f, 1.04f);
+                }
             }
 
             if (iconoContinuarEspacioUI != null) iconoContinuarEspacioUI.SetActive(false);
@@ -499,6 +530,16 @@ public class EventoCadenas : MonoBehaviour
         }
 
         if (playerInput != null) playerInput.ActivateInput();
+    }
+
+    private void ReproducirSonidoLetra()
+    {
+        Sonido.TocarAleatorio(clipsTextoDialogo, volumenTextoDialogo, pitchMinTexto, pitchMaxTexto, 0.03f);
+    }
+
+    private void ReproducirSonidoCadena(AudioClip[] clips, float volumen)
+    {
+        Sonido.TocarAleatorio(clips, volumen, 0.92f, 1.08f);
     }
 
     private void ReproducirAnimNPC(AnimationClip clip)
@@ -731,8 +772,8 @@ public class EventoCadenas : MonoBehaviour
 
                 if (c.debilitada)
                 {
-                    if (n > 0) pA += UnityEngine.Random.insideUnitCircle * 0.015f;
-                    if (n + 1 < totalNodos - 1) pB += UnityEngine.Random.insideUnitCircle * 0.015f;
+                    if (n > 0) pA += Random.insideUnitCircle * 0.015f;
+                    if (n + 1 < totalNodos - 1) pB += Random.insideUnitCircle * 0.015f;
                 }
 
                 int x0 = Mathf.RoundToInt((pA.x - esquinaMinLienzo.x) * ppu);
@@ -823,7 +864,7 @@ public class EventoCadenas : MonoBehaviour
 
                 if (c.timerLatigazo > 0f)
                 {
-                    c.nodosActuales[n] += UnityEngine.Random.insideUnitCircle * 0.045f;
+                    c.nodosActuales[n] += Random.insideUnitCircle * 0.045f;
                 }
             }
 
@@ -876,6 +917,7 @@ public class EventoCadenas : MonoBehaviour
 
         if (arregloProgreso[idxCardinal] >= pulsosPorDireccion)
         {
+            ReproducirSonidoCadena(clipsTironCadena, volumenTironCadena * 0.7f);
             SacudirTodasLasCadenasActivas(0.08f, dir);
             IniciarAnimacionTiron((Vector2)dir * 0.4f);
             return;
@@ -917,6 +959,7 @@ public class EventoCadenas : MonoBehaviour
             }
         }
 
+        ReproducirSonidoCadena(clipsTironCadena, volumenTironCadena);
         SacudirTodasLasCadenasActivas(0.12f, direccionIntento);
         IniciarAnimacionTiron(direccionIntento * 0.65f);
         AlDebilitarUnaCadena?.Invoke();
@@ -941,6 +984,7 @@ public class EventoCadenas : MonoBehaviour
             }
         }
 
+        ReproducirSonidoCadena(clipsRomperCadena, volumenRomperCadena);
         SacudirTodasLasCadenasActivas(0.18f, direccionIntento);
         IniciarAnimacionTiron(direccionIntento);
         AlRomperUnaCadena?.Invoke();
@@ -959,7 +1003,7 @@ public class EventoCadenas : MonoBehaviour
             for (int n = 1; n < c.nodosActuales.Length - 1; n++)
             {
                 float onda = Mathf.Sin((n / (float)c.nodosActuales.Length) * Mathf.PI);
-                c.nodosActuales[n] += (perpendicular * UnityEngine.Random.Range(-1f, 1f) + dirTiron * 0.5f) * (fuerza * onda);
+                c.nodosActuales[n] += (perpendicular * Random.Range(-1f, 1f) + dirTiron * 0.5f) * (fuerza * onda);
             }
         }
     }
@@ -1089,7 +1133,7 @@ public class EventoCadenas : MonoBehaviour
             float curvaTiron = Mathf.Sin(progreso * Mathf.PI);
 
             Vector3 desplazamiento = dir3D * (distanciaTiron * curvaTiron);
-            Vector3 vibracion = (Vector3)(UnityEngine.Random.insideUnitCircle * (intensidadVibracion * (1f - progreso)));
+            Vector3 vibracion = (Vector3)(Random.insideUnitCircle * (intensidadVibracion * (1f - progreso)));
             Vector3 posFinal = posicionAnclada + desplazamiento + vibracion;
 
             jugador.transform.position = posFinal;

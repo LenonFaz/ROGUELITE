@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 2124992928678294718}
   - component: {fileID: 7778136178810169812}
   - component: {fileID: 6141605638544011983}
+  - component: {fileID: 1238414814418274295}
   m_Layer: 3
   m_Name: Escudero
   m_TagString: Untagged
@@ -179,6 +180,7 @@ MonoBehaviour:
   velocidadBalaLateral: 4
   separacionLateralOrigen: 0
   indicador: {fileID: 2124992928678294718}
+  audioEntidad: {fileID: 0}
   anim: {fileID: 6141605638544011983}
   sprite: {fileID: 5271079850672444593}
   aCaminarAdelante: {fileID: 7400000, guid: 75d02a8c8b5f27448ae0f948dd20fe2a, type: 2}
@@ -208,6 +210,7 @@ MonoBehaviour:
   cantidadParticulasGolpe: 12
   cantidadParticulasMuerte: 22
   fuerzaChorroSangre: 5
+  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -368,3 +371,64 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1238414814418274295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7164333299462811464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
+  alRecibirDanio:
+    clips:
+    - {fileID: 8300000, guid: 3040a7361f806514d978935ffa99b72f, type: 3}
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alMorir:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alGolpear:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alHacerDash:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopPocaVida:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  alCargarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alLanzarAtaque:
+    clips:
+    - {fileID: 8300000, guid: 991eb7b9876c0244393224d0f07deb0b, type: 3}
+    volumen: 0.25
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopAtaqueContinuo:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  ataquesExtra: []

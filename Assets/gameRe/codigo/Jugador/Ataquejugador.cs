@@ -88,6 +88,11 @@ public class AtaqueJugador : MonoBehaviour
         if (jugador != null)
         {
             jugador.EstablecerDireccion(dir);
+            jugador.NotificarSonidoGolpe();
+        }
+        else if (Jugador.Instancia != null)
+        {
+            Jugador.Instancia.NotificarSonidoGolpe();
         }
 
         ReproducirAnimacionAtaque(dir);

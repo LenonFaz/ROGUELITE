@@ -322,6 +322,7 @@ MonoBehaviour:
   pulsoDeGrosor: 0
   "te\xF1irSpritePrincipal": 1
   intensidadTinteSprite: 0.35
+  spriteObjetivo: {fileID: 0}
 --- !u!114 &9204155928155991799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -379,14 +380,16 @@ MonoBehaviour:
     pitch: 1
     spatialBlend: 0
   alCargarAtaque:
-    clips: []
-    volumen: 0.9
+    clips:
+    - {fileID: 8300000, guid: b22548879b8ee5b469a8e9faa1a4f276, type: 3}
+    - {fileID: 8300000, guid: 39be75409664790469f02ac8e895f2c9, type: 3}
+    volumen: 0.2
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04
   alLanzarAtaque:
     clips: []
-    volumen: 0.9
+    volumen: 0.2
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04

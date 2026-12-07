@@ -162,9 +162,16 @@ MonoBehaviour:
   clipCerrarFrente: {fileID: 0}
   clipAbrirLateral: {fileID: 0}
   clipCerrarLateral: {fileID: 0}
+  clipAbrir: {fileID: 8300000, guid: 79fa3fbf1d989eb4098990ba47f566c2, type: 3}
+  clipCerrar: {fileID: 8300000, guid: 28f36b785b5809e4ab833d479111a481, type: 3}
+  volumenAudio: 0.25
+  pitchMin: 1.3
+  pitchMax: 1.3
   contenedorVisual: {fileID: 0}
   alturaSubidaAlAbrir: 1.15
   duracionSubida: 0.28
   duracionBajada: 0.16
+  alturaReboteCerrar: 0.22
+  duracionReboteCerrar: 0.18
   desvanecerAlSubir: 1
   alphaCuandoAbierta: 0

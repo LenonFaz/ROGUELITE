@@ -27,6 +27,13 @@ public class Puerta : MonoBehaviour
     [SerializeField] private AnimationClip clipAbrirLateral;
     [SerializeField] private AnimationClip clipCerrarLateral;
 
+    [Header("Audio de Puerta")]
+    [SerializeField] private AudioClip clipAbrir;
+    [SerializeField] private AudioClip clipCerrar;
+    [SerializeField, Range(0f, 1f)] private float volumenAudio = 0.85f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMin = 0.94f;
+    [SerializeField, Range(0.5f, 1.5f)] private float pitchMax = 1.06f;
+
     [Header("Movimiento Visual y Rebote al Cerrar")]
     [SerializeField] private Transform contenedorVisual;
     [SerializeField, Min(0f)] private float alturaSubidaAlAbrir = 1.15f;
@@ -120,6 +127,10 @@ public class Puerta : MonoBehaviour
         if (colPuerta != null) colPuerta.enabled = false;
 
         ReproducirClipOrientacion(true);
+        if (clipAbrir != null)
+        {
+           Sonido.Tocar(clipAbrir, volumenAudio, pitchMin, pitchMax);
+        }
 
         if (!gameObject.activeInHierarchy)
         {
@@ -144,6 +155,7 @@ public class Puerta : MonoBehaviour
 
         if (!gameObject.activeInHierarchy)
         {
+            if (clipCerrar != null) Sonido.Tocar(clipCerrar, volumenAudio, pitchMin, pitchMax);
             AplicarEstadoInmediato(false);
             return;
         }
@@ -259,6 +271,11 @@ public class Puerta : MonoBehaviour
             Color c = spritePuerta.color;
             c.a = 1f;
             spritePuerta.color = c;
+        }
+
+        if (clipCerrar != null)
+        {
+            Sonido.Tocar(clipCerrar, volumenAudio, pitchMin, pitchMax);
         }
 
         if (GestorGameFeel.Instancia != null)

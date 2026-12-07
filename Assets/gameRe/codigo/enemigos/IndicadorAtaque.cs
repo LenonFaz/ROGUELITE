@@ -21,12 +21,16 @@ public class IndicadorAtaque : MonoBehaviour
     [SerializeField] private bool teñirSpritePrincipal = false;
     [SerializeField, Range(0f, 0.8f)] private float intensidadTinteSprite = 0.25f;
 
+    [Header("Opcional (Se detecta solo si está vacío)")]
+    [SerializeField] private SpriteRenderer spriteObjetivo;
+
     private SpriteRenderer srPrincipal;
     private readonly SpriteRenderer[] capasContorno = new SpriteRenderer[8];
     private Transform contenedorContorno;
     private Color colorOriginalPrincipal = Color.white;
     private Coroutine rutina;
     private bool contornoCreado;
+    private readonly WaitForEndOfFrame finDeFrame = new WaitForEndOfFrame();
 
     private static Material materialSiluetaSolida;
 
@@ -44,7 +48,7 @@ public class IndicadorAtaque : MonoBehaviour
 
     void Awake()
     {
-        srPrincipal = GetComponentInChildren<SpriteRenderer>();
+        ResolverSpritePrincipal();
         if (srPrincipal != null)
         {
             colorOriginalPrincipal = srPrincipal.color;
@@ -52,11 +56,45 @@ public class IndicadorAtaque : MonoBehaviour
         CrearContorno();
     }
 
+    private void ResolverSpritePrincipal()
+    {
+        if (spriteObjetivo != null)
+        {
+            srPrincipal = spriteObjetivo;
+            return;
+        }
+
+        // Priorizar SpriteRenderer en el mismo objeto raíz antes que hijos (como sombras o efectos)
+        if (!TryGetComponent(out srPrincipal))
+        {
+            srPrincipal = GetComponentInChildren<SpriteRenderer>();
+        }
+    }
+
+    public void EstablecerSpriteObjetivo(SpriteRenderer sr)
+    {
+        if (sr == null || srPrincipal == sr) return;
+        srPrincipal = sr;
+        colorOriginalPrincipal = srPrincipal.color;
+
+        if (contenedorContorno != null)
+        {
+            contenedorContorno.SetParent(srPrincipal.transform, false);
+            contenedorContorno.localPosition = Vector3.zero;
+            contenedorContorno.localRotation = Quaternion.identity;
+            contenedorContorno.localScale = Vector3.one;
+        }
+    }
+
     private void CrearContorno()
     {
         if (contornoCreado) return;
-        if (srPrincipal == null) srPrincipal = GetComponentInChildren<SpriteRenderer>();
+        if (srPrincipal == null) ResolverSpritePrincipal();
         if (srPrincipal == null) return;
+
+        // Limpiar cualquier contenedor viejo duplicado si existiera en el prefab
+        Transform viejo = srPrincipal.transform.Find("ContornoAvisoSolido");
+        if (viejo != null) Destroy(viejo.gameObject);
 
         if (materialSiluetaSolida == null)
         {
@@ -168,6 +206,9 @@ public class IndicadorAtaque : MonoBehaviour
 
         while (t < duracion)
         {
+            // Esperar al final del frame para que Animator y flipX ya hayan actualizado el sprite exacto
+            yield return finDeFrame;
+
             t += Time.deltaTime;
             float progreso = Mathf.Clamp01(t / duracion);
 
@@ -179,7 +220,7 @@ public class IndicadorAtaque : MonoBehaviour
             int indicePaso = Mathf.Min(pasos - 1, Mathf.FloorToInt(fase * pasos));
             float valorStep = indicePaso / (float)(pasos - 1);
 
-            bool visibleEnEstePaso = valorStep > 0.001f || opacidadMinimaPaso > 0.001f;
+            bool visibleEnEstePaso = (valorStep > 0.001f || opacidadMinimaPaso > 0.001f) && srPrincipal.sprite != null;
 
             float grosorActual = ObtenerGrosorBase() * multiplicadorEscala;
             if (pulsoDeGrosor)
@@ -211,8 +252,6 @@ public class IndicadorAtaque : MonoBehaviour
             {
                 srPrincipal.color = Color.Lerp(colorOriginalPrincipal, colorBaseAviso, valorStep * intensidadTinteSprite);
             }
-
-            yield return null;
         }
 
         for (int i = 0; i < capasContorno.Length; i++)
