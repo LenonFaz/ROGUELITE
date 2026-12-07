@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: 6934018678743831973}
   - component: {fileID: 2124992928678294718}
   - component: {fileID: 7778136178810169812}
-  - component: {fileID: 8883746738509813049}
+  - component: {fileID: 6141605638544011983}
   m_Layer: 3
   m_Name: Escudero
   m_TagString: Untagged
@@ -178,16 +178,12 @@ MonoBehaviour:
   distanciaEntreBalasRastro: 1.4
   velocidadBalaLateral: 4
   separacionLateralOrigen: 0
-  indicador: {fileID: 0}
-  audioEntidad: {fileID: 0}
-  anim: {fileID: 0}
-  sprite: {fileID: 0}
-  aCaminarArriba: {fileID: 0}
-  aCaminarAbajo: {fileID: 0}
-  aPrepararCarga: {fileID: 0}
-  aCargaArriba: {fileID: 0}
-  aCargaAbajo: {fileID: 0}
-  aCargaDerecha: {fileID: 0}
+  indicador: {fileID: 2124992928678294718}
+  anim: {fileID: 6141605638544011983}
+  sprite: {fileID: 5271079850672444593}
+  aCaminarAdelante: {fileID: 7400000, guid: 75d02a8c8b5f27448ae0f948dd20fe2a, type: 2}
+  aCaminarAtras: {fileID: 7400000, guid: 81aa0372cd57c4047b76c8930a0cad81, type: 2}
+  aAtaque: {fileID: 7400000, guid: 4515580b343430d49bb71487826e824f, type: 2}
 --- !u!114 &2467672133465619038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,7 +208,6 @@ MonoBehaviour:
   cantidadParticulasGolpe: 12
   cantidadParticulasMuerte: 22
   fuerzaChorroSangre: 5
-  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -351,63 +346,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
   intensidadDeformacion: 0.8
   velocidadRetorno: 16
---- !u!114 &8883746738509813049
-MonoBehaviour:
+--- !u!95 &6141605638544011983
+Animator:
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7164333299462811464}
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
-  alRecibirDanio:
-    clips:
-    - {fileID: 8300000, guid: 3040a7361f806514d978935ffa99b72f, type: 3}
-    volumen: 1.5
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  alMorir:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  alGolpear:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  alHacerDash:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  loopPocaVida:
-    clip: {fileID: 0}
-    volumen: 0.75
-    pitch: 1
-    spatialBlend: 0
-  alCargarAtaque:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  alLanzarAtaque:
-    clips: []
-    volumen: 0.9
-    pitchMin: 0.94
-    pitchMax: 1.06
-    cooldownEntreSonidos: 0.04
-  loopAtaqueContinuo:
-    clip: {fileID: 0}
-    volumen: 0.75
-    pitch: 1
-    spatialBlend: 0
-  ataquesExtra: []
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: a31b73e4c2b25ff40b9864d2732953a0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
