@@ -352,12 +352,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   tagPared: pared
-  cdAtaque: 2.2
+  cdAtaque: 1.6
   fuerzaEmpujeLaser: 14
   danioLaser: 1
   tiempoApuntar: 0.75
   tiempoFijado: 0.42
-  tiempoDisparo: 0.32
+  tiempoDisparo: 0.4
   pixelesPorUnidad: 32
   colorMira: {r: 1, g: 1, b: 1, a: 0.4}
   grosorMiraPixeles: 1
@@ -595,20 +595,20 @@ MonoBehaviour:
   alCargarAtaque:
     clips:
     - {fileID: 8300000, guid: 2828b5ffb802c0545a28add82db04980, type: 3}
-    volumen: 0.623
-    pitchMin: 0.571
-    pitchMax: 0.658
+    volumen: 0.2
+    pitchMin: 0.505
+    pitchMax: 0.593
     cooldownEntreSonidos: 0.04
   alLanzarAtaque:
     clips:
     - {fileID: 8300000, guid: 179ca2613d57f634883a81dfc2fa92f9, type: 3}
-    volumen: 0.9
+    volumen: 0.75
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04
   loopAtaqueContinuo:
     clip: {fileID: 8300000, guid: 05396f9aff8d62448878d13dddfe008e, type: 3}
-    volumen: 0.75
+    volumen: 0.79
     pitch: 1
     spatialBlend: 0
   ataquesExtra: []

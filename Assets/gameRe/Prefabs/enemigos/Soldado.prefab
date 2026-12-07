@@ -507,7 +507,7 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 5effa0b4c70b7d24490448736cb3ac81, type: 3}
     - {fileID: 8300000, guid: 5cb8d55250972e14098cf3c489df0c45, type: 3}
-    volumen: 0.9
+    volumen: 0.3
     pitchMin: 0.94
     pitchMax: 1.06
     cooldownEntreSonidos: 0.04

@@ -159,6 +159,17 @@ MonoBehaviour:
   capaJugador:
     serializedVersion: 2
     m_Bits: 64
+  usarOndaVientoCarga: 1
+  pixelesPorUnidadViento: 32
+  distanciaDelanteEscudo: 0.1
+  radioArcoViento: 0.6
+  aperturaArcoGrados: 105
+  curvaturaPuntaCuna: 0.35
+  grosorArcoPixeles: 4
+  colorVientoExterior: {r: 0, g: 0.6509804, b: 1, a: 1}
+  colorVientoNucleo: {r: 0, g: 0.6509804, b: 1, a: 0.95}
+  lineasVientoLaterales: 6
+  largoLineasViento: 0.45
   usarImagenResidual: 1
   intervaloResidual: 0.035
   duracionResidual: 0.22
