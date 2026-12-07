@@ -335,6 +335,7 @@ MonoBehaviour:
   pulsoDeGrosor: 1
   "te\xF1irSpritePrincipal": 0
   intensidadTinteSprite: 0.25
+  spriteObjetivo: {fileID: 0}
 --- !u!114 &7778136178810169812
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -514,6 +514,7 @@ MonoBehaviour:
   pulsoDeGrosor: 0
   "te\xF1irSpritePrincipal": 0
   intensidadTinteSprite: 0.25
+  spriteObjetivo: {fileID: 0}
 --- !u!95 &4467293682143038269
 Animator:
   serializedVersion: 7

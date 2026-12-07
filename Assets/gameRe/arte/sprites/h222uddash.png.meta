@@ -1,0 +1,369 @@
+fileFormatVersion: 2
+guid: f47f913376005514f82951e9ea7b0851
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8332614497683381415
+    second: h222uddash_0
+  - first:
+      213: -2180620270369170951
+    second: h222uddash_1
+  - first:
+      213: 2479752641924860469
+    second: h222uddash_2
+  - first:
+      213: -995871881059377766
+    second: h222uddash_3
+  - first:
+      213: -5277221311502377495
+    second: h222uddash_4
+  - first:
+      213: -2149366346306400321
+    second: h222uddash_5
+  - first:
+      213: 2210855131730202684
+    second: h222uddash_6
+  - first:
+      213: -5736450074211017920
+    second: h222uddash_7
+  - first:
+      213: 8407091367347689889
+    second: h222uddash_8
+  - first:
+      213: 2306381117864898614
+    second: h222uddash_9
+  - first:
+      213: -7869571568803263265
+    second: h222uddash_10
+  - first:
+      213: -343246347968160117
+    second: h222uddash_11
+  - first:
+      213: -2981981131672349450
+    second: h222uddash_12
+  - first:
+      213: 1811635178816980480
+    second: h222uddash_13
+  - first:
+      213: 6619282261464132434
+    second: h222uddash_14
+  - first:
+      213: -760210399308543264
+    second: h222uddash_15
+  - first:
+      213: -1445718953782676308
+    second: h222uddash_16
+  - first:
+      213: -3807758869750940495
+    second: h222uddash_17
+  - first:
+      213: 9073938582051621212
+    second: h222uddash_18
+  - first:
+      213: 2822293255723934503
+    second: h222uddash_19
+  - first:
+      213: 6628513716738113867
+    second: h222uddash_20
+  - first:
+      213: -2053515722484735669
+    second: h222uddash_21
+  - first:
+      213: -652371327413024096
+    second: h222uddash_22
+  - first:
+      213: 6800995536485685891
+    second: h222uddash_23
+  - first:
+      213: -1958993942900168298
+    second: h222uddash_24
+  - first:
+      213: 5769935159447003126
+    second: h222uddash_25
+  - first:
+      213: 5243375971846748676
+    second: h222uddash_26
+  - first:
+      213: -8286989955126780940
+    second: h222uddash_27
+  - first:
+      213: 3993240751349066253
+    second: h222uddash_28
+  - first:
+      213: 1283937076864456752
+    second: h222uddash_29
+  - first:
+      213: -3020456680335740597
+    second: h222uddash_30
+  - first:
+      213: 1781474349222187149
+    second: h222uddash_31
+  - first:
+      213: -5108570491095271560
+    second: h222uddash_32
+  - first:
+      213: -6897406806387433420
+    second: h222uddash_33
+  - first:
+      213: 767292857807260545
+    second: h222uddash_34
+  - first:
+      213: -8884146180921994446
+    second: h222uddash_35
+  - first:
+      213: 7620998357122491277
+    second: h222uddash_36
+  - first:
+      213: -1367743703040054163
+    second: h222uddash_37
+  - first:
+      213: -1997068308798801653
+    second: h222uddash_38
+  - first:
+      213: -2689521535440147621
+    second: h222uddash_39
+  - first:
+      213: 4250920236182352905
+    second: h222uddash_40
+  - first:
+      213: 4227956852339573778
+    second: h222uddash_41
+  - first:
+      213: -1340888906519512440
+    second: h222uddash_42
+  - first:
+      213: 5062408951528520940
+    second: h222uddash_43
+  - first:
+      213: -2578583840210657331
+    second: h222uddash_44
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: h222uddash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 366
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ac10b0dcb463a370800000000000000
+      internalID: 8332614497683381415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: h222uddash_1
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 0
+        width: 366
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f911a2ea61ecb1e0800000000000000
+      internalID: -2180620270369170951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: h222uddash_2
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 0
+        width: 366
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a84c8b3e9d96220800000000000000
+      internalID: 2479752641924860469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: h222uddash_3
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 0
+        width: 366
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9dd7afecc3fd22f0800000000000000
+      internalID: -995871881059377766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: h222uddash_4
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 0
+        width: 366
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ed97c65d2b83c6b0800000000000000
+      internalID: -5277221311502377495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 10b5d9922a9a12041a0fea9c78f489cc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":5.0,"y":1.0},"gridSpriteSize":{"x":366.0,"y":48.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      h222uddash_0: 8332614497683381415
+      h222uddash_1: -2180620270369170951
+      h222uddash_2: 2479752641924860469
+      h222uddash_3: -995871881059377766
+      h222uddash_4: -5277221311502377495
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
