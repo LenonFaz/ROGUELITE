@@ -3,26 +3,47 @@ using UnityEngine;
 
 public static class Sonido
 {
-    private static AudioSource fuenteGlobal;
+    private const int CantidadCanales = 12;
+    private static readonly AudioSource[] canales = new AudioSource[CantidadCanales];
+    private static int indiceCanalActual;
+    private static GameObject contenedorGlobal;
     private static readonly Dictionary<AudioClip, float> ultimoTiempoReproduccion = new Dictionary<AudioClip, float>();
 
-    private static AudioSource ObtenerFuente()
+    private static AudioSource ObtenerCanalLibre()
     {
-        if (fuenteGlobal == null)
+        if (contenedorGlobal == null)
         {
-            GameObject obj = new GameObject("ReproductorSFX_Global");
-            Object.DontDestroyOnLoad(obj);
-            fuenteGlobal = obj.AddComponent<AudioSource>();
-            fuenteGlobal.playOnAwake = false;
-            fuenteGlobal.spatialBlend = 0f;
+            contenedorGlobal = new GameObject("ReproductorSFX_Pool");
+            Object.DontDestroyOnLoad(contenedorGlobal);
+
+            for (int i = 0; i < CantidadCanales; i++)
+            {
+                AudioSource src = contenedorGlobal.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.spatialBlend = 0f;
+                canales[i] = src;
+            }
+            indiceCanalActual = 0;
         }
-        return fuenteGlobal;
+
+        // Buscar primero un canal que no esté reproduciendo nada
+        for (int i = 0; i < CantidadCanales; i++)
+        {
+            int idx = (indiceCanalActual + i) % CantidadCanales;
+            if (canales[idx] != null && !canales[idx].isPlaying)
+            {
+                indiceCanalActual = (idx + 1) % CantidadCanales;
+                return canales[idx];
+            }
+        }
+
+        // Si todos están ocupados, rotar al siguiente sin tocar los demás
+        AudioSource elegido = canales[indiceCanalActual];
+        indiceCanalActual = (indiceCanalActual + 1) % CantidadCanales;
+        return elegido;
     }
 
-    /// <summary>
-    /// Reproduce un clip con control total de volumen, rango de pitch y tiempo mínimo entre repeticiones.
-    /// </summary>
-    public static void Tocar(AudioClip clip, float volumen = 1f, float pitchMin = 0.94f, float pitchMax = 1.06f, float cooldownMinimo = 0f)
+    public static void Tocar(AudioClip clip, float volumen = 1f, float pitchMin = 0.94f, float pitchMax = 1.06f, float cooldownMinimo = 0.02f)
     {
         if (clip == null) return;
 
@@ -35,15 +56,14 @@ public static class Sonido
             ultimoTiempoReproduccion[clip] = Time.unscaledTime;
         }
 
-        AudioSource src = ObtenerFuente();
+        AudioSource src = ObtenerCanalLibre();
+        if (src == null) return;
+
         src.pitch = Mathf.Approximately(pitchMin, pitchMax) ? pitchMin : Random.Range(pitchMin, pitchMax);
         src.PlayOneShot(clip, Mathf.Clamp01(volumen));
     }
 
-    /// <summary>
-    /// Elige un clip aleatorio de un arreglo (ideal para golpes múltiples o variantes).
-    /// </summary>
-    public static void TocarAleatorio(AudioClip[] clips, float volumen = 1f, float pitchMin = 0.94f, float pitchMax = 1.06f, float cooldownMinimo = 0f)
+    public static void TocarAleatorio(AudioClip[] clips, float volumen = 1f, float pitchMin = 0.94f, float pitchMax = 1.06f, float cooldownMinimo = 0.02f)
     {
         if (clips == null || clips.Length == 0) return;
 
@@ -51,9 +71,6 @@ public static class Sonido
         Tocar(elegido, volumen, pitchMin, pitchMax, cooldownMinimo);
     }
 
-    /// <summary>
-    /// Inicia un sonido en bucle vinculado a un GameObject (se destruye solo si el objeto muere o se desactiva).
-    /// </summary>
     public static AudioSource IniciarLoop(GameObject dueno, AudioClip clip, float volumen = 0.8f, float pitch = 1f, float spatialBlend = 0f)
     {
         if (dueno == null || clip == null) return null;

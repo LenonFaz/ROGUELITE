@@ -1385,10 +1385,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Puerta (6)
       objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: volumenAudio
-      value: 0.45
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -132068,10 +132064,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Puerta (7)
       objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: volumenAudio
-      value: 0.45
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -133192,18 +133184,10 @@ PrefabInstance:
       propertyPath: m_SpriteTilingProperty.oldSize.y
       value: 1.03125
       objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: orientacion
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: volumenAudio
-      value: 0.45
-      objectReference: {fileID: 0}
     - target: {fileID: 5702058946241017697, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 01cb3551fa5d6484baf7310ffaf510b7, type: 3}
+      objectReference: {fileID: 21300000, guid: 2f24911efe59f4a41ac9e3d7b790d551, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -155523,18 +155507,10 @@ PrefabInstance:
       propertyPath: m_SpriteTilingProperty.oldSize.y
       value: 1.03125
       objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: orientacion
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5391461494850274350, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
-      propertyPath: volumenAudio
-      value: 0.45
-      objectReference: {fileID: 0}
     - target: {fileID: 5702058946241017697, guid: 096b9574ae2ec544b9a2f7a8a13bb6bc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 01cb3551fa5d6484baf7310ffaf510b7, type: 3}
+      objectReference: {fileID: 21300000, guid: 2f24911efe59f4a41ac9e3d7b790d551, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

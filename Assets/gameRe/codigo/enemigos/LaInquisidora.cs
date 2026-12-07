@@ -45,7 +45,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         new LineaDialogoJefe { nombreHablante = "Protagonista", texto = "..." }
     };
 
-    [Header("Movimiento y Firmeza")]
+    [Header("Movimiento, Dash y Estela Residual")]
     [SerializeField] private bool inmuneAEmpujeSiempre = false;
     [SerializeField, Min(0f)] private float velocidadBase = 3.2f;
     [SerializeField, Min(0f)] private float aceleracion = 20f;
@@ -54,6 +54,9 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     [SerializeField, Min(0f)] private float velocidadDash = 14f;
     [SerializeField, Min(0f)] private float duracionDash = 0.22f;
     [SerializeField, Min(0f)] private float cdDash = 3.2f;
+    [SerializeField, Min(0.01f)] private float intervaloEstelaDash = 0.03f;
+    [SerializeField, Min(0.05f)] private float duracionEstelaDash = 0.22f;
+    [SerializeField] private Color colorEstelaDash = new Color(0.85f, 0.15f, 0.35f, 0.65f);
     [SerializeField, Min(0f)] private float pausaEntreAtaques = 1.05f;
 
     [Header("Fase 1: 1. Melee Grande (Con Indicador Pixel)")]
@@ -97,10 +100,15 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
 
     [Header("Fase 2: 1. Invocación de 3 Ghouls (Izq, Der, Abajo)")]
     [SerializeField] private GameObject prefabGhoul;
+    [SerializeField] private LayerMask capasObstaculosSpawn;
+    [SerializeField, Min(0.2f)] private float radioValidacionSpawn = 0.45f;
     [SerializeField, Min(0.5f)] private float distanciaSpawnGhoul = 2.2f;
     [SerializeField, Min(0.1f)] private float tiempoAparicionGhouls = 0.6f;
     [SerializeField, Min(0.5f)] private float duracionInvulnerableInvocacion = 4f;
-    [SerializeField] private Color colorInvulnerable = new Color(0.6f, 0.85f, 1f, 0.8f);
+    [SerializeField] private Color colorInvulnerable = new Color(0.06f, 0.06f, 0.08f, 1f);
+    [SerializeField] private Color colorBordeInvulnerable = Color.white;
+    [SerializeField, Range(1.02f, 1.25f)] private float escalaBordeInvulnerable = 1.09f;
+    [SerializeField, Min(0.5f)] private float velocidadParpadeoBorde = 5f;
 
     [Header("Fase 2: 2. Patrones Touhou")]
     [SerializeField, Min(1)] private int oleadasTouhou = 16;
@@ -144,7 +152,9 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
 
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
+    [SerializeField] private AnimationClip aIdle;
     [SerializeField] private AnimationClip aCaminarAbajo;
+    [SerializeField] private AnimationClip aCaminarArriba;
     [SerializeField] private AnimationClip aPrepararMeleeGrande;
     [SerializeField] private AnimationClip aLanzarMeleeGrande;
     [SerializeField] private AnimationClip aPrepararRadialZigZag;
@@ -165,6 +175,9 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     private Empuje empuje;
     private IndicadorAtaque indicador;
 
+    private GameObject objBordeInvulnerable;
+    private SpriteRenderer srBordeInvulnerable;
+
     private Vector2 posBaseRetratoUI;
     private bool posBaseRetratoGuardada;
 
@@ -173,6 +186,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     private bool barraJefeActivada;
     private bool enFase2;
     private bool ejecutandoAccion;
+    private bool invocandoActualmente;
     private bool cuadriculaEnCurso;
     private bool dasheando;
     private bool vencida;
@@ -233,6 +247,8 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         colorBase = sprite.color;
         vida.EstablecerConservarAlMorir(true);
 
+        CrearSpriteBordeInvulnerable();
+
         if (imagenRetratoUI != null)
         {
             posBaseRetratoUI = imagenRetratoUI.rectTransform.anchoredPosition;
@@ -244,6 +260,31 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         if (panelDialogoUI != null) panelDialogoUI.SetActive(false);
 
         peleaIniciada = !esperarTriggerDialogoInicial;
+    }
+
+    private void CrearSpriteBordeInvulnerable()
+    {
+        if (sprite == null) return;
+
+        objBordeInvulnerable = new GameObject("BordeInvulnerableInquisidora");
+        objBordeInvulnerable.transform.SetParent(sprite.transform, false);
+        objBordeInvulnerable.transform.localPosition = Vector3.zero;
+        objBordeInvulnerable.transform.localRotation = Quaternion.identity;
+        objBordeInvulnerable.transform.localScale = Vector3.one * escalaBordeInvulnerable;
+
+        srBordeInvulnerable = objBordeInvulnerable.AddComponent<SpriteRenderer>();
+        srBordeInvulnerable.sortingLayerID = sprite.sortingLayerID;
+        srBordeInvulnerable.sortingOrder = sprite.sortingOrder - 1;
+        srBordeInvulnerable.color = colorBordeInvulnerable;
+
+        // Usar shader GUI/Text o Sprites/Default que permita teñir completamente la silueta en blanco sólido
+        Shader shaderSilueta = Shader.Find("GUI/Text Shader") ?? Shader.Find("Sprites/Default");
+        if (shaderSilueta != null)
+        {
+            srBordeInvulnerable.material = new Material(shaderSilueta);
+        }
+
+        objBordeInvulnerable.SetActive(false);
     }
 
     void Start()
@@ -269,6 +310,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         vida.AlMorir.AddListener(EjecutarDerrota);
         timerCdDash = cdDash;
         timerPausaAtaque = 1f;
+        ReproducirAnimIdleOMovimiento(Vector2.zero);
     }
 
     private void TocarAudioJefe(string clave)
@@ -288,7 +330,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         introEnCurso = true;
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
-        ReproducirAnim(aCaminarAbajo);
+        ReproducirAnimIdleOMovimiento(Vector2.zero);
 
         BloquearControlesJugadorParaDialogo(true);
 
@@ -407,7 +449,14 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
 
     void Update()
     {
-        if (vencida || !player || !peleaIniciada || introEnCurso) return;
+        if (vencida || !player || !peleaIniciada || introEnCurso)
+        {
+            ActualizarVisualInvulnerabilidad(false);
+            return;
+        }
+
+        bool esInvul = invocandoActualmente || vida.EsInvulnerable;
+        ActualizarVisualInvulnerabilidad(esInvul);
 
         timerCdDash -= Time.deltaTime;
         if (!ejecutandoAccion) timerPausaAtaque -= Time.deltaTime;
@@ -421,7 +470,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         if (dist > rangoDeteccion && !ejecutandoAccion)
         {
             velObjetivo = Vector2.zero;
-            ReproducirAnim(aCaminarAbajo);
+            ReproducirAnimIdleOMovimiento(Vector2.zero);
             return;
         }
 
@@ -443,7 +492,59 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         {
             Vector2 dir = ((Vector2)player.position - (Vector2)transform.position).normalized;
             velObjetivo = dist > 3.5f ? dir * velocidadBase : Vector2.zero;
-            ReproducirAnim(aCaminarAbajo);
+            ReproducirAnimIdleOMovimiento(velObjetivo);
+        }
+    }
+
+    void LateUpdate()
+    {
+        // Asegurar en LateUpdate que la animación y el sprite del borde no sean pisados por transiciones del Animator
+        if (invocandoActualmente && anim != null && aModoInvulnerable != null && !vencida)
+        {
+            AnimatorStateInfo st = anim.GetCurrentAnimatorStateInfo(0);
+            if (!st.IsName(aModoInvulnerable.name))
+            {
+                anim.CrossFadeInFixedTime(aModoInvulnerable.name, 0f, 0, 0f);
+            }
+        }
+
+        if (objBordeInvulnerable != null && objBordeInvulnerable.activeSelf && srBordeInvulnerable != null && sprite != null)
+        {
+            srBordeInvulnerable.sprite = sprite.sprite;
+            srBordeInvulnerable.flipX = sprite.flipX;
+            srBordeInvulnerable.flipY = sprite.flipY;
+            srBordeInvulnerable.sortingLayerID = sprite.sortingLayerID;
+            srBordeInvulnerable.sortingOrder = sprite.sortingOrder - 1;
+            objBordeInvulnerable.transform.localScale = Vector3.one * escalaBordeInvulnerable;
+        }
+    }
+
+    private void ActualizarVisualInvulnerabilidad(bool activo)
+    {
+        if (activo)
+        {
+            if (sprite != null && sprite.color != colorInvulnerable)
+            {
+                sprite.color = colorInvulnerable;
+            }
+
+            if (objBordeInvulnerable != null && srBordeInvulnerable != null)
+            {
+                if (!objBordeInvulnerable.activeSelf) objBordeInvulnerable.SetActive(true);
+
+                // Parpadeo suave y pausado solo en el contorno exterior (sin tapar el sprite)
+                float onda = (Mathf.Sin(Time.time * velocidadParpadeoBorde * Mathf.PI) + 1f) * 0.5f;
+                Color colBorde = colorBordeInvulnerable;
+                colBorde.a = Mathf.Lerp(0.15f, colorBordeInvulnerable.a, onda);
+                srBordeInvulnerable.color = colBorde;
+            }
+        }
+        else
+        {
+            if (objBordeInvulnerable != null && objBordeInvulnerable.activeSelf)
+            {
+                objBordeInvulnerable.SetActive(false);
+            }
         }
     }
 
@@ -455,12 +556,12 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             return;
         }
 
-        if (vida.EsInvulnerable && empuje != null && empuje.EstaEmpujado)
+        if ((invocandoActualmente || vida.EsInvulnerable) && empuje != null && empuje.EstaEmpujado)
         {
             empuje.CancelarEmpuje();
         }
 
-        if (!inmuneAEmpujeSiempre && !vida.EsInvulnerable && !ejecutandoAccion && empuje != null && empuje.EstaEmpujado)
+        if (!inmuneAEmpujeSiempre && !invocandoActualmente && !vida.EsInvulnerable && !ejecutandoAccion && empuje != null && empuje.EstaEmpujado)
         {
             return;
         }
@@ -494,6 +595,8 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             LimpiarYApagarLienzoPrincipal();
             LimpiarYApagarLienzoCuadricula();
             dasheando = false;
+            invocandoActualmente = false;
+            ActualizarVisualInvulnerabilidad(false);
             sprite.color = colorBase;
             StartCoroutine(RutinaTransicionFase2());
         }
@@ -587,12 +690,24 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         dirDash = (haciaJugador * 0.6f + perpendicular * 0.4f).normalized;
 
         if (Mathf.Abs(dirDash.x) > 0.1f) sprite.flipX = dirDash.x < 0f;
-        ReproducirAnim(aCaminarAbajo);
+        ReproducirAnimIdleOMovimiento(dirDash);
 
         float t = duracionDash;
+        float timerEstela = 0f;
+        CrearEstelaDash();
+
         while (t > 0f && !vencida)
         {
-            t -= Time.deltaTime;
+            float dt = Time.deltaTime;
+            t -= dt;
+            timerEstela += dt;
+
+            if (timerEstela >= intervaloEstelaDash)
+            {
+                timerEstela = 0f;
+                CrearEstelaDash();
+            }
+
             yield return null;
         }
 
@@ -601,10 +716,49 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ejecutandoAccion = false;
     }
 
+    private void CrearEstelaDash()
+    {
+        if (sprite == null || sprite.sprite == null) return;
+
+        GameObject fantasma = new GameObject("EstelaDashInquisidora");
+        fantasma.transform.position = sprite.transform.position;
+        fantasma.transform.rotation = sprite.transform.rotation;
+        fantasma.transform.localScale = sprite.transform.lossyScale;
+
+        SpriteRenderer srFantasma = fantasma.AddComponent<SpriteRenderer>();
+        srFantasma.sprite = sprite.sprite;
+        srFantasma.flipX = sprite.flipX;
+        srFantasma.flipY = sprite.flipY;
+        srFantasma.sortingLayerID = sprite.sortingLayerID;
+        srFantasma.sortingOrder = sprite.sortingOrder - 2;
+        srFantasma.sharedMaterial = sprite.sharedMaterial;
+        srFantasma.color = colorEstelaDash;
+
+        StartCoroutine(RutinaDesvanecerEstela(fantasma, srFantasma));
+    }
+
+    private IEnumerator RutinaDesvanecerEstela(GameObject obj, SpriteRenderer sr)
+    {
+        float t = 0f;
+        float dur = Mathf.Max(0.05f, duracionEstelaDash);
+        Color colInicial = colorEstelaDash;
+
+        while (t < dur && obj != null && sr != null)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / dur);
+            Color c = colInicial;
+            c.a = Mathf.Lerp(colInicial.a, 0f, p);
+            sr.color = c;
+            yield return null;
+        }
+
+        if (obj != null) Destroy(obj);
+    }
+
     private IEnumerator RutinaMeleeGrande()
     {
         ejecutandoAccion = true;
-        ReproducirAnim(aCaminarAbajo);
 
         float tiempoMaxAcercamiento = 2.2f;
         while (tiempoMaxAcercamiento > 0f && player != null && Vector2.Distance(transform.position, player.position) > distAcercamientoMelee)
@@ -613,6 +767,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             tiempoMaxAcercamiento -= Time.deltaTime;
             Vector2 dir = ((Vector2)player.position - (Vector2)transform.position).normalized;
             velObjetivo = dir * (velocidadBase * 1.35f);
+            ReproducirAnimIdleOMovimiento(velObjetivo);
             yield return null;
         }
 
@@ -648,17 +803,30 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         TocarAudioJefe("MeleeGrande_Golpe");
         rb.linearVelocity = dirAtaque * 5f;
 
-        Vector2 centro = (Vector2)transform.position + dirAtaque * offsetMeleeGrande;
-        Array.Copy(bufferLimpio, bufferTrabajo, bufferLimpio.Length);
-        DibujarCajaRotadaPixel(bufferTrabajo, centro, tamHitboxMeleeGrande, angulo, colorImpactoPixel, true);
-        AplicarLienzoPrincipal();
-
+        Vector2 origenSlash = transform.position;
+        Vector2 centro = origenSlash + dirAtaque * offsetMeleeGrande;
         AplicarDanioCaja(centro, tamHitboxMeleeGrande, angulo, danioMeleeGrande, dirAtaque, empujeMeleeGrande);
 
-        yield return new WaitForSeconds(0.14f);
+        float durSlash = 0.18f;
+        float tSlash = 0f;
+        float radioSlash = offsetMeleeGrande + tamHitboxMeleeGrande.x * 0.42f;
+        float grosorSlash = tamHitboxMeleeGrande.y * 0.48f;
+
+        while (tSlash < durSlash)
+        {
+            if (vencida) { LimpiarYApagarLienzoPrincipal(); FinalizarAccion(); yield break; }
+            tSlash += Time.deltaTime;
+            float pSlash = Mathf.Clamp01(tSlash / durSlash);
+
+            Array.Copy(bufferLimpio, bufferTrabajo, bufferLimpio.Length);
+            DibujarSlashArcoPixel(bufferTrabajo, origenSlash, angulo, radioSlash, grosorSlash, pSlash);
+            AplicarLienzoPrincipal();
+            yield return null;
+        }
+
         rb.linearVelocity = Vector2.zero;
         LimpiarYApagarLienzoPrincipal();
-        yield return new WaitForSeconds(0.22f);
+        yield return new WaitForSeconds(0.18f);
         FinalizarAccion();
     }
 
@@ -785,18 +953,28 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ReproducirAnim(aLanzarMeleeLargo);
         TocarAudioJefe("SuperMelee_Golpe");
 
-        Vector2 centroImpacto = (Vector2)transform.position + dirApuntado * offsetSuperMelee;
+        Vector2 origenTajo = transform.position;
+        Vector2 centroImpacto = origenTajo + dirApuntado * offsetSuperMelee;
         float anguloFinal = Mathf.Atan2(dirApuntado.y, dirApuntado.x) * Mathf.Rad2Deg;
-
-        Array.Copy(bufferLimpio, bufferTrabajo, bufferLimpio.Length);
-        DibujarCajaRotadaPixel(bufferTrabajo, centroImpacto, tamHitboxSuperMelee, anguloFinal, colorImpactoPixel, true);
-        AplicarLienzoPrincipal();
 
         AplicarDanioCaja(centroImpacto, tamHitboxSuperMelee, anguloFinal, danioSuperMelee, dirApuntado, empujeSuperMelee);
 
-        yield return new WaitForSeconds(0.18f);
+        float durTajo = 0.22f;
+        float tTajo = 0f;
+        while (tTajo < durTajo)
+        {
+            if (vencida) { LimpiarYApagarLienzoPrincipal(); FinalizarAccion(); yield break; }
+            tTajo += Time.deltaTime;
+            float pTajo = Mathf.Clamp01(tTajo / durTajo);
+
+            Array.Copy(bufferLimpio, bufferTrabajo, bufferLimpio.Length);
+            DibujarSlashEstocadaPixel(bufferTrabajo, origenTajo, dirApuntado, tamHitboxSuperMelee.x, tamHitboxSuperMelee.y, pTajo);
+            AplicarLienzoPrincipal();
+            yield return null;
+        }
+
         LimpiarYApagarLienzoPrincipal();
-        yield return new WaitForSeconds(0.25f);
+        yield return new WaitForSeconds(0.2f);
         FinalizarAccion();
     }
 
@@ -868,9 +1046,13 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
     private IEnumerator RutinaInvocarTresGhouls()
     {
         ejecutandoAccion = true;
+        invocandoActualmente = true;
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
-        ReproducirAnim(aModoInvulnerable);
+
+        // Cancelar cualquier destello encima del sprite y forzar animación invulnerable de inmediato
+        if (indicador != null) indicador.CancelarAviso();
+        ReproducirAnimForzada(aModoInvulnerable);
         TocarAudioJefe("InvocarGhouls_Sello");
 
         vida.ActivarInvulnerabilidad(duracionInvulnerableInvocacion);
@@ -879,14 +1061,15 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             empuje.CancelarEmpuje();
             empuje.InmuneAEmpuje = true;
         }
-        sprite.color = colorInvulnerable;
+
+        ActualizarVisualInvulnerabilidad(true);
 
         Vector2 centroJefe = transform.position;
         Vector2[] posicionesSpawn = new Vector2[3]
         {
-            AjustarPuntoDentroDeArena(centroJefe + Vector2.left * distanciaSpawnGhoul),
-            AjustarPuntoDentroDeArena(centroJefe + Vector2.right * distanciaSpawnGhoul),
-            AjustarPuntoDentroDeArena(centroJefe + Vector2.down * distanciaSpawnGhoul)
+            BuscarPosicionSpawnValida(centroJefe + Vector2.left * distanciaSpawnGhoul, centroJefe),
+            BuscarPosicionSpawnValida(centroJefe + Vector2.right * distanciaSpawnGhoul, centroJefe),
+            BuscarPosicionSpawnValida(centroJefe + Vector2.down * distanciaSpawnGhoul, centroJefe)
         };
 
         srLienzo.enabled = true;
@@ -928,21 +1111,82 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             yield return new WaitForSeconds(restoInvulnerable);
         }
 
+        invocandoActualmente = false;
+        ActualizarVisualInvulnerabilidad(false);
         if (empuje != null)
         {
             empuje.InmuneAEmpuje = inmuneAEmpujeSiempre;
         }
-        sprite.color = colorBase;
+        if (sprite != null) sprite.color = colorBase;
         FinalizarAccion();
     }
 
-    private Vector2 AjustarPuntoDentroDeArena(Vector2 puntoDeseado)
+    private Vector2 BuscarPosicionSpawnValida(Vector2 puntoDeseado, Vector2 respaldoJefe)
     {
         Bounds b = ObtenerBoundsArena();
-        float margen = 0.7f;
-        float x = Mathf.Clamp(puntoDeseado.x, b.min.x + margen, b.max.x - margen);
-        float y = Mathf.Clamp(puntoDeseado.y, b.min.y + margen, b.max.y - margen);
-        return new Vector2(x, y);
+        float margen = 0.75f;
+        Vector2 clamped = new Vector2(
+            Mathf.Clamp(puntoDeseado.x, b.min.x + margen, b.max.x - margen),
+            Mathf.Clamp(puntoDeseado.y, b.min.y + margen, b.max.y - margen)
+        );
+
+        if (EsPuntoSpawnLibre(clamped, b, margen))
+        {
+            return clamped;
+        }
+
+        Vector2 centroArena = b.center;
+        for (int anillo = 1; anillo <= 8; anillo++)
+        {
+            float radio = anillo * 0.45f;
+            int muestras = 12;
+            for (int m = 0; m < muestras; m++)
+            {
+                float ang = (m * (360f / muestras)) * Mathf.Deg2Rad;
+                Vector2 candidato = clamped + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radio;
+                if (EsPuntoSpawnLibre(candidato, b, margen))
+                {
+                    return candidato;
+                }
+            }
+
+            Vector2 haciaJefe = Vector2.Lerp(clamped, respaldoJefe, anillo / 8f);
+            if (EsPuntoSpawnLibre(haciaJefe, b, margen)) return haciaJefe;
+
+            Vector2 haciaCentro = Vector2.Lerp(clamped, centroArena, anillo / 8f);
+            if (EsPuntoSpawnLibre(haciaCentro, b, margen)) return haciaCentro;
+        }
+
+        return respaldoJefe;
+    }
+
+    private bool EsPuntoSpawnLibre(Vector2 punto, Bounds boundsArena, float margen)
+    {
+        if (punto.x < boundsArena.min.x + margen || punto.x > boundsArena.max.x - margen ||
+            punto.y < boundsArena.min.y + margen || punto.y > boundsArena.max.y - margen)
+        {
+            return false;
+        }
+
+        int mascaraCheck = capasObstaculosSpawn.value != 0
+            ? capasObstaculosSpawn.value
+            : ~(capaJugador.value | (1 << gameObject.layer));
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(punto, radioValidacionSpawn, mascaraCheck);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D c = hits[i];
+            if (c == null || c == miCol) continue;
+            if (limitesArena != null && c == limitesArena) continue;
+            if (salaJefe != null && c.gameObject == salaJefe.gameObject) continue;
+
+            if (!c.isTrigger || c.CompareTag("Hueco") || c.gameObject.name.ToLower().Contains("hueco") || c.gameObject.name.ToLower().Contains("vacio"))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void SpawnearGhoulEnPosicion(Vector2 posSpawn)
@@ -1177,6 +1421,90 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         }
     }
 
+    private void DibujarSlashArcoPixel(Color32[] buffer, Vector2 origenMundo, float anguloCentralGrados, float radioMax, float anchoCrescent, float progreso)
+    {
+        int ppu = Mathf.Max(8, pixelesPorUnidad);
+        float aperturaTotal = 128f;
+        float progresoBarrido = 1f - Mathf.Pow(1f - progreso, 2.5f);
+        float anguloActual = anguloCentralGrados - (aperturaTotal * 0.5f) + (aperturaTotal * progresoBarrido);
+        float estelaGrados = Mathf.Lerp(95f, 35f, progreso);
+        float fade = 1f - Mathf.Pow(progreso, 1.8f);
+
+        Color colExterior = colorAvisoPixel;
+        colExterior.a *= fade;
+        Color colNucleo = colorImpactoPixel;
+        colNucleo.a *= fade;
+
+        int pasosAngulo = 44;
+        for (int s = 0; s <= pasosAngulo; s++)
+        {
+            float tEstela = s / (float)pasosAngulo;
+            float angGrados = anguloActual - (tEstela * estelaGrados);
+            float rad = angGrados * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+
+            float perfilAfilado = Mathf.Sin((1f - tEstela * 0.85f) * Mathf.PI * 0.5f);
+            float grosorLocal = anchoCrescent * perfilAfilado * (1f - progreso * 0.45f);
+            float radioExterno = radioMax * Mathf.Lerp(0.88f, 1.04f, 1f - tEstela);
+            float radioInterno = Mathf.Max(0.2f, radioExterno - grosorLocal);
+
+            int pasosRadio = Mathf.Max(3, Mathf.CeilToInt(grosorLocal * ppu * 0.65f));
+            for (int r = 0; r <= pasosRadio; r++)
+            {
+                float tRad = r / (float)pasosRadio;
+                float dist = Mathf.Lerp(radioInterno, radioExterno, tRad);
+                Vector2 punto = origenMundo + dir * dist;
+
+                int px = Mathf.RoundToInt((punto.x - esquinaMinLienzo.x) * ppu);
+                int py = Mathf.RoundToInt((punto.y - esquinaMinLienzo.y) * ppu);
+
+                bool esFilo = tRad >= 0.68f && tEstela <= 0.65f;
+                PintarCuadroPixel(buffer, px, py, esFilo ? 2 : 3, esFilo ? (Color32)colNucleo : (Color32)colExterior);
+            }
+        }
+    }
+
+    private void DibujarSlashEstocadaPixel(Color32[] buffer, Vector2 origenMundo, Vector2 dir, float largoTotal, float anchoMax, float progreso)
+    {
+        int ppu = Mathf.Max(8, pixelesPorUnidad);
+        Vector2 perp = new Vector2(-dir.y, dir.x);
+
+        float avancePunta = Mathf.Lerp(0.35f, 1.05f, 1f - Mathf.Pow(1f - progreso, 3f));
+        float largoActual = largoTotal * avancePunta;
+        float factorAncho = (1f - progreso * 0.7f);
+        float fade = 1f - Mathf.Pow(progreso, 1.7f);
+
+        Color colExterior = colorAvisoPixel;
+        colExterior.a *= fade;
+        Color colNucleo = colorImpactoPixel;
+        colNucleo.a *= fade;
+
+        int pasosLargo = Mathf.Max(16, Mathf.CeilToInt(largoActual * ppu * 0.6f));
+        for (int i = 0; i <= pasosLargo; i++)
+        {
+            float t = i / (float)pasosLargo;
+            float perfilHoja = Mathf.Sin(t * Mathf.PI);
+            float semiAnchoExt = (anchoMax * 0.5f) * perfilHoja * factorAncho;
+            float semiAnchoNuc = semiAnchoExt * 0.45f;
+
+            Vector2 centroSeccion = origenMundo + dir * (t * largoActual);
+            int pasosAncho = Mathf.Max(1, Mathf.CeilToInt(semiAnchoExt * ppu * 0.8f));
+
+            for (int w = -pasosAncho; w <= pasosAncho; w++)
+            {
+                float tW = pasosAncho > 0 ? (w / (float)pasosAncho) : 0f;
+                float offsetPerp = tW * semiAnchoExt;
+                Vector2 punto = centroSeccion + perp * offsetPerp;
+
+                int px = Mathf.RoundToInt((punto.x - esquinaMinLienzo.x) * ppu);
+                int py = Mathf.RoundToInt((punto.y - esquinaMinLienzo.y) * ppu);
+
+                bool esNucleo = Mathf.Abs(offsetPerp) <= semiAnchoNuc;
+                PintarCuadroPixel(buffer, px, py, 2, esNucleo ? (Color32)colNucleo : (Color32)colExterior);
+            }
+        }
+    }
+
     private void DibujarCirculoPixel(Color32[] buffer, Vector2 centroMundo, float radioMundo, Color32 color)
     {
         int ppu = Mathf.Max(8, pixelesPorUnidad);
@@ -1324,6 +1652,23 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         ejecutandoAccion = false;
         velObjetivo = Vector2.zero;
         timerPausaAtaque = enFase2 ? pausaEntreAtaques * 0.75f : pausaEntreAtaques;
+        ReproducirAnimIdleOMovimiento(Vector2.zero);
+    }
+
+    private void ReproducirAnimIdleOMovimiento(Vector2 velocidad)
+    {
+        if (velocidad.sqrMagnitude <= 0.04f)
+        {
+            ReproducirAnim(aIdle != null ? aIdle : aCaminarAbajo);
+        }
+        else if (velocidad.y > 0.15f && aCaminarArriba != null)
+        {
+            ReproducirAnim(aCaminarArriba);
+        }
+        else
+        {
+            ReproducirAnim(aCaminarAbajo);
+        }
     }
 
     private void ReproducirAnim(AnimationClip clip)
@@ -1334,20 +1679,31 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         animActual = clip.name;
     }
 
+    private void ReproducirAnimForzada(AnimationClip clip)
+    {
+        if (anim == null || clip == null) return;
+        anim.enabled = true;
+        animActual = clip.name;
+        anim.CrossFadeInFixedTime(clip.name, 0f, 0, 0f);
+        anim.Update(0f);
+    }
+
     private void EjecutarDerrota()
     {
         if (vencida) return;
         vencida = true;
+        invocandoActualmente = false;
 
         StopAllCoroutines();
         if (indicador != null) indicador.CancelarAviso();
+        ActualizarVisualInvulnerabilidad(false);
         LimpiarYApagarLienzoPrincipal();
         LimpiarYApagarLienzoCuadricula();
         if (sprite != null) sprite.color = colorBase;
 
         velObjetivo = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
-        ReproducirAnim(aVencida);
+        ReproducirAnimForzada(aVencida);
 
         if (GestorLuz.Instancia != null)
         {
@@ -1382,10 +1738,12 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
             portalSalida.EncenderPortal();
         }
     }
+
     private void ReproducirSonidoLetra()
     {
         Sonido.TocarAleatorio(clipsTextoDialogo, volumenTextoDialogo, pitchMinTexto, pitchMaxTexto, 0.03f);
     }
+
     private IEnumerator ReproducirLineasDialogo(LineaDialogoJefe[] lineas)
     {
         if (lineas == null || lineas.Length == 0 || panelDialogoUI == null) yield break;
@@ -1506,10 +1864,12 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         if (vencida) return;
         StopAllCoroutines();
         if (indicador != null) indicador.CancelarAviso();
+        ActualizarVisualInvulnerabilidad(false);
         LimpiarYApagarLienzoPrincipal();
         LimpiarYApagarLienzoCuadricula();
         if (sprite != null) sprite.color = colorBase;
         ejecutandoAccion = false;
+        invocandoActualmente = false;
         dasheando = false;
     }
 
@@ -1519,6 +1879,7 @@ public class LaInquisidora : MonoBehaviour, IRangoDeteccion
         if (objLienzo != null) Destroy(objLienzo);
         if (texLienzoCuadricula != null) Destroy(texLienzoCuadricula);
         if (objLienzoCuadricula != null) Destroy(objLienzoCuadricula);
+        if (objBordeInvulnerable != null) Destroy(objBordeInvulnerable);
     }
 
     void OnDrawGizmosSelected()

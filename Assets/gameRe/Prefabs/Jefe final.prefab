@@ -261,21 +261,32 @@ MonoBehaviour:
   salaJefe: {fileID: 0}
   limitesArena: {fileID: 0}
   pixelesPorUnidad: 32
-  tiempoAvisoAntesAtaque: 0.45
-  colorDestelloJefe: {r: 1, g: 0.15, b: 0.35, a: 0.95}
+  tiempoAvisoAntesAtaque: 0.8
+  colorDestelloJefe: {r: 0, g: 0.6509804, b: 1, a: 1}
   audioEntidad: {fileID: 0}
   esperarTriggerDialogoInicial: 1
   dialogosInicio:
   - nombreHablante: La Inquisidora
-    ilustracionHablante: {fileID: 0}
+    ilustracionHablante: {fileID: 21300000, guid: 3cd3bcde532d2b344b4991c146677028, type: 3}
     voltearIlustracionX: 0
     offsetIlustracion: {x: 0, y: 0}
-    texto: ...
+    texto: Regresa por donde viniste si no quieres afrontar las consecuencias de
+      tus pecados...
   - nombreHablante: Protagonista
-    ilustracionHablante: {fileID: 0}
+    ilustracionHablante: {fileID: 21300000, guid: 2c06f41917591a1429da8ef44e0fae2a, type: 3}
     voltearIlustracionX: 0
     offsetIlustracion: {x: 0, y: 0}
-    texto: ...
+    texto: "Lo har\xEDa sin problema pero..."
+  - nombreHablante: Protagonista
+    ilustracionHablante: {fileID: 21300000, guid: ca3e987213ce0f04ab63c1c657767b43, type: 3}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: "A qu\xE9 le temes, si me tienes aqu\xED"
+  - nombreHablante: La Inquisidora
+    ilustracionHablante: {fileID: -4085576754481220706, guid: a74f9091e0bac674ebfbc9e99ddef4d8, type: 3}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: DEMONIO DETESTABLE!!
   inmuneAEmpujeSiempre: 0
   velocidadBase: 3.2
   aceleracion: 20
@@ -283,54 +294,55 @@ MonoBehaviour:
   rangoDeteccion: 17.4
   velocidadDash: 14
   duracionDash: 0.22
-  cdDash: 5
-  pausaEntreAtaques: 3
+  cdDash: 4
+  pausaEntreAtaques: 3.2
   distAcercamientoMelee: 4
   tiempoQuietoAntesMelee: 1
-  tamHitboxMeleeGrande: {x: 3.2, y: 2.8}
-  offsetMeleeGrande: 1.6
+  tamHitboxMeleeGrande: {x: 4, y: 9}
+  offsetMeleeGrande: 2.6
   danioMeleeGrande: 2
   empujeMeleeGrande: 10
-  cantidadOleadasZigZag: 3
+  cantidadOleadasZigZag: 2
   balasPorOleadaZigZag: 10
   intervaloOleadasZigZag: 0.5
   velBalaZigZag: 3
   frecuenciaZigZag: 6
   amplitudZigZag: 1
-  cantidadBalasMetralleta: 25
-  cadenciaMetralleta: 0.22
+  cantidadBalasMetralleta: 15
+  cadenciaMetralleta: 0.15
   arcoBarridoGrados: 32
   anguloImprecision: 28
   velBalaMetralleta: 6
   velMovimientoLento: 0.6
   tiempoCargaSuperMelee: 1.1
-  tamHitboxSuperMelee: {x: 8, y: 1.25}
+  tamHitboxSuperMelee: {x: 7, y: 1}
   offsetSuperMelee: 4
-  danioSuperMelee: 1
+  danioSuperMelee: 2
   empujeSuperMelee: 20
-  colorAvisoPixel: {r: 1, g: 0.2, b: 0.25, a: 0.85}
-  colorImpactoPixel: {r: 1, g: 0.95, b: 0.8, a: 1}
+  colorAvisoPixel: {r: 0, g: 0.6509804, b: 1, a: 1}
+  colorImpactoPixel: {r: 1, g: 1, b: 1, a: 1}
   tilemapColumnas: {fileID: 0}
   desactivarTilemapCompleto: 1
-  columnasSala: []
+  columnasSala:
+  - {fileID: 0}
   prefabEfectoDestruccionColumna: {fileID: 0}
-  prefabGhoul: {fileID: 0}
-  distanciaSpawnGhoul: 2.2
-  tiempoAparicionGhouls: 0.6
+  prefabGhoul: {fileID: 7020154397301498871, guid: 60e324e16fbccac4191d04a44e6fa5da, type: 3}
+  distanciaSpawnGhoul: 4.31
+  tiempoAparicionGhouls: 0.9
   duracionInvulnerableInvocacion: 5
-  colorInvulnerable: {r: 0.6, g: 0.85, b: 1, a: 0.75}
-  oleadasTouhou: 23
+  colorInvulnerable: {r: 0, g: 0, b: 0, a: 0.75}
+  oleadasTouhou: 5
   brazosTouhou: 6
-  intervaloTouhou: 0.5
+  intervaloTouhou: 0.4
   velBalaTouhou: 6
-  lineasVerticales: 4
-  lineasHorizontales: 3
+  lineasVerticales: 1
+  lineasHorizontales: 1
   tamanoArenaFallback: 12
   tiempoCasteoCuadricula: 0.45
   tiempoAvisoCuadricula: 1.1
-  duracionCuadricula: 0.65
+  duracionCuadricula: 20
   grosorLaserCuadriculaPx: 14
-  danioLaserCuadricula: 1
+  danioLaserCuadricula: 2
   esperaAntesDeDialogoFinal: 1.4
   panelDialogoUI: {fileID: 0}
   imagenRetratoUI: {fileID: 0}
@@ -341,16 +353,34 @@ MonoBehaviour:
   tiempoPorLetra: 0.03
   dialogosDerrota:
   - nombreHablante: La Inquisidora
-    ilustracionHablante: {fileID: 0}
+    ilustracionHablante: {fileID: 8143516176775008320, guid: 7721bd9335b327d4c9654011a4028b36, type: 3}
     voltearIlustracionX: 0
     offsetIlustracion: {x: 0, y: 0}
-    texto: ...
+    texto: "En alg\xFAn momentos, pagar\xE1s por todo lo que haz hecho demonio..."
   - nombreHablante: Protagonista
-    ilustracionHablante: {fileID: 0}
+    ilustracionHablante: {fileID: 21300000, guid: ca3e987213ce0f04ab63c1c657767b43, type: 3}
     voltearIlustracionX: 0
     offsetIlustracion: {x: 0, y: 0}
-    texto: ...
+    texto: 'Que siii... '
+  - nombreHablante: Protagonista
+    ilustracionHablante: {fileID: 21300000, guid: 0d165a0a776f8d440bdf3147db64a524, type: 3}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: Ya te dije que no me importa, solo quiero salir de tu pocilga o lo que
+      sea.
+  - nombreHablante: La Inquisidora
+    ilustracionHablante: {fileID: -762838233816289044, guid: 4f5dab6ad79cf5a498147d5dc832f2dd, type: 3}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: Si que son detestables ustedes demonios...
   portalSalida: {fileID: 0}
+  clipsTextoDialogo:
+  - {fileID: 8300000, guid: 6cbecf39d7b165d4bad0823e8ce7e91f, type: 3}
+  clipAvanzarDialogo: {fileID: 0}
+  cadaCuantasLetrasSonido: 2
+  volumenTextoDialogo: 0.55
+  pitchMinTexto: 0.94
+  pitchMaxTexto: 1.08
   anim: {fileID: 0}
   aCaminarAbajo: {fileID: 0}
   aPrepararMeleeGrande: {fileID: 0}
