@@ -197,7 +197,7 @@ MonoBehaviour:
   cdDash: 0.6
   controlEnDash: 20
   invulnerableEnDash: 1
-  durInvulnerableDash: 0.2
+  durInvulnerableDash: 0.25
   margenSeguridadPared: 0.03
   usarImagenResidual: 1
   intervaloResidual: 0.04
