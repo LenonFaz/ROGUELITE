@@ -23,6 +23,9 @@ public class Vida : MonoBehaviour
     [SerializeField, Min(1)] private int cantidadParticulasMuerte = 24;
     [SerializeField, Min(0.2f)] private float fuerzaChorroSangre = 1f;
 
+    [Header("Audio")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Eventos")]
     public UnityEvent AlRecibirDanio;
     public UnityEvent AlMorir;
@@ -49,6 +52,7 @@ public class Vida : MonoBehaviour
         vidaActual = vidaMaxima;
         EsInvulnerable = false;
         TryGetComponent(out impactoVisual);
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
         deformacion = GetComponentInChildren<DeformacionImpacto>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
@@ -112,6 +116,11 @@ public class Vida : MonoBehaviour
         ultimaDireccionImpacto = direccionImpacto.sqrMagnitude > 0.001f ? direccionImpacto.normalized : Vector2.up;
         vidaActual = Mathf.Max(0, vidaActual - cantidad);
         AlRecibirDanio?.Invoke();
+
+        if (audioEntidad != null)
+        {
+            audioEntidad.ReproducirDanio();
+        }
 
         if (!esJugador && deformacion != null)
         {
@@ -223,6 +232,11 @@ public class Vida : MonoBehaviour
 
     private void Morir()
     {
+        if (audioEntidad != null)
+        {
+            audioEntidad.ReproducirMuerte();
+        }
+
         AlMorir?.Invoke();
 
         if (!esJugador)

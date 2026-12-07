@@ -47,6 +47,8 @@ GameObject:
   - component: {fileID: 771183401786098064}
   - component: {fileID: 1156453800573090957}
   - component: {fileID: 3040406940293552407}
+  - component: {fileID: -1400516210386986914}
+  - component: {fileID: -7584736234693710634}
   m_Layer: 3
   m_Name: Jefe final
   m_TagString: Untagged
@@ -204,9 +206,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bfc3825145d0bd47b6d5d54dd074cc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Empuje
-  duracion: 0.2
-  suavizado: 0.15
-  resistencia: 1.42
+  duracionEmpuje: 0.15
+  desaceleracion: 35
+  inmuneAEmpuje: 0
 --- !u!114 &771183401786098064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -222,6 +224,16 @@ MonoBehaviour:
   vidaMaxima: 100
   esJugador: 0
   tiempoInvulnerabilidadDanio: 0.6
+  retrasoDestruccionAlMorir: 0
+  conservarObjetoAlMorir: 0
+  colorDestelloGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionDestelloEnemigo: 0.2
+  duracionDestelloJugador: 0.1
+  colorSangre: {r: 0.78, g: 0.06, b: 0.1, a: 1}
+  cantidadParticulasGolpe: 12
+  cantidadParticulasMuerte: 22
+  fuerzaChorroSangre: 5
+  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -248,7 +260,23 @@ MonoBehaviour:
     m_Bits: 64
   salaJefe: {fileID: 0}
   limitesArena: {fileID: 0}
-  tiempoBrilloAntesAtaque: 0.4
+  pixelesPorUnidad: 32
+  tiempoAvisoAntesAtaque: 0.45
+  colorDestelloJefe: {r: 1, g: 0.15, b: 0.35, a: 0.95}
+  audioEntidad: {fileID: 0}
+  esperarTriggerDialogoInicial: 1
+  dialogosInicio:
+  - nombreHablante: La Inquisidora
+    ilustracionHablante: {fileID: 0}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: ...
+  - nombreHablante: Protagonista
+    ilustracionHablante: {fileID: 0}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: ...
+  inmuneAEmpujeSiempre: 0
   velocidadBase: 3.2
   aceleracion: 20
   desaceleracion: 25
@@ -263,7 +291,6 @@ MonoBehaviour:
   offsetMeleeGrande: 1.6
   danioMeleeGrande: 2
   empujeMeleeGrande: 10
-  prefabEfectoMeleeGrande: {fileID: 0}
   cantidadOleadasZigZag: 3
   balasPorOleadaZigZag: 10
   intervaloOleadasZigZag: 0.5
@@ -272,22 +299,25 @@ MonoBehaviour:
   amplitudZigZag: 1
   cantidadBalasMetralleta: 25
   cadenciaMetralleta: 0.22
+  arcoBarridoGrados: 32
   anguloImprecision: 28
   velBalaMetralleta: 6
   velMovimientoLento: 0.6
   tiempoCargaSuperMelee: 1.1
-  largoSuperMelee: 7.5
-  anchoSuperMelee: 1.1
+  tamHitboxSuperMelee: {x: 8, y: 1.25}
+  offsetSuperMelee: 4
   danioSuperMelee: 1
   empujeSuperMelee: 20
-  colorAvisoMeleeLargo: {r: 1, g: 0, b: 0.16288757, a: 0.45}
-  colorImpactoMeleeLargo: {r: 0.19999999, g: 1, b: 0.99355525, a: 1}
+  colorAvisoPixel: {r: 1, g: 0.2, b: 0.25, a: 0.85}
+  colorImpactoPixel: {r: 1, g: 0.95, b: 0.8, a: 1}
+  tilemapColumnas: {fileID: 0}
+  desactivarTilemapCompleto: 1
   columnasSala: []
   prefabEfectoDestruccionColumna: {fileID: 0}
+  prefabGhoul: {fileID: 0}
+  distanciaSpawnGhoul: 2.2
+  tiempoAparicionGhouls: 0.6
   duracionInvulnerableInvocacion: 5
-  cantidadEnemigosInvocar: 5
-  prefabsEnemigosRandom: []
-  puntosSpawnEnemigos: []
   colorInvulnerable: {r: 0.6, g: 0.85, b: 1, a: 0.75}
   oleadasTouhou: 23
   brazosTouhou: 6
@@ -296,20 +326,43 @@ MonoBehaviour:
   lineasVerticales: 4
   lineasHorizontales: 3
   tamanoArenaFallback: 12
+  tiempoCasteoCuadricula: 0.45
   tiempoAvisoCuadricula: 1.1
   duracionCuadricula: 0.65
-  grosorAvisoLaser: 0.08
-  grosorDisparoLaser: 0.55
-  colorAvisoLaser: {r: 1, g: 0, b: 0.2, a: 0.45}
-  colorDisparoLaser: {r: 1, g: 0.1, b: 0.3, a: 1}
+  grosorLaserCuadriculaPx: 14
   danioLaserCuadricula: 1
+  esperaAntesDeDialogoFinal: 1.4
+  panelDialogoUI: {fileID: 0}
+  imagenRetratoUI: {fileID: 0}
+  textoNombreUI: {fileID: 0}
+  textoContenidoUI: {fileID: 0}
+  iconoContinuarEspacioUI: {fileID: 0}
+  mostrarIconoSoloAlTerminarLinea: 0
+  tiempoPorLetra: 0.03
+  dialogosDerrota:
+  - nombreHablante: La Inquisidora
+    ilustracionHablante: {fileID: 0}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: ...
+  - nombreHablante: Protagonista
+    ilustracionHablante: {fileID: 0}
+    voltearIlustracionX: 0
+    offsetIlustracion: {x: 0, y: 0}
+    texto: ...
+  portalSalida: {fileID: 0}
   anim: {fileID: 0}
-  aIdle: {fileID: 0}
-  aMover: {fileID: 0}
-  aDash: {fileID: 0}
-  aAtaqueMelee: {fileID: 0}
-  aDisparo: {fileID: 0}
-  aInvocar: {fileID: 0}
+  aCaminarAbajo: {fileID: 0}
+  aPrepararMeleeGrande: {fileID: 0}
+  aLanzarMeleeGrande: {fileID: 0}
+  aPrepararRadialZigZag: {fileID: 0}
+  aLanzarMetralleta: {fileID: 0}
+  aCargarMeleeLargo: {fileID: 0}
+  aLanzarMeleeLargo: {fileID: 0}
+  aModoInvulnerable: {fileID: 0}
+  aLanzarPatronesTouhou: {fileID: 0}
+  aLanzarCuadriculaLaser: {fileID: 0}
+  aVencida: {fileID: 0}
 --- !u!114 &3040406940293552407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -328,3 +381,77 @@ MonoBehaviour:
   tagsTerreno:
   - pared
   - hueco
+--- !u!114 &-1400516210386986914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6796810304833690938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
+  alRecibirDanio:
+    clips:
+    - {fileID: 8300000, guid: 3040a7361f806514d978935ffa99b72f, type: 3}
+    volumen: 1.5
+    pitchMin: 0.757
+    pitchMax: 0.883
+    cooldownEntreSonidos: 0.04
+  alMorir:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alGolpear:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alHacerDash:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopPocaVida:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  alCargarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alLanzarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopAtaqueContinuo:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  ataquesExtra: []
+--- !u!114 &-7584736234693710634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6796810304833690938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31514a10a2167e943b939d761968ce32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
+  intensidadDeformacion: 0.8
+  velocidadRetorno: 16

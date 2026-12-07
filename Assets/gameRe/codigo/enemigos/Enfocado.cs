@@ -41,6 +41,9 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
     [SerializeField, Range(0.1f, 0.9f)] private float proporcionNucleo = 0.6f;
     [SerializeField, Min(1f)] private float velocidadPulsoLaser = 28f;
 
+    [Header("Indicador y Audio")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
     [SerializeField] private SpriteRenderer sprite;
@@ -88,6 +91,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
         TryGetComponent(out aturdido);
         TryGetComponent(out empuje);
         if (!TryGetComponent(out indicador)) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
         if (!anim) TryGetComponent(out anim);
         if (!sprite) TryGetComponent(out sprite);
 
@@ -173,6 +177,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
             estadoActual = Estado.Esperando;
             if (srLienzo != null) srLienzo.enabled = false;
             indicador.CancelarAviso();
+            if (audioEntidad != null) audioEntidad.ControlarLoopAtaque(false);
             timerCd = cdAtaque;
         }
 
@@ -187,6 +192,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
                     estadoActual = Estado.Apuntando;
                     timerEstado = tiempoApuntar;
                     if (srLienzo != null) srLienzo.enabled = true;
+                    if (audioEntidad != null) audioEntidad.ReproducirCargaAtaque();
                 }
                 break;
 
@@ -203,6 +209,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
                     estadoActual = Estado.Fijado;
                     timerEstado = tiempoFijado;
                     indicador.MostrarAviso(tiempoFijado);
+                    if (audioEntidad != null) audioEntidad.ReproducirPorNombre("FijarRayo");
                 }
                 break;
 
@@ -215,6 +222,11 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
                     estadoActual = Estado.Disparando;
                     timerEstado = tiempoDisparo;
                     timerTickDanio = 0f;
+                    if (audioEntidad != null)
+                    {
+                        audioEntidad.ReproducirLanzamientoAtaque();
+                        audioEntidad.ControlarLoopAtaque(true);
+                    }
                 }
                 break;
 
@@ -235,6 +247,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
                     estadoActual = Estado.Esperando;
                     timerCd = cdAtaque;
                     if (srLienzo != null) srLienzo.enabled = false;
+                    if (audioEntidad != null) audioEntidad.ControlarLoopAtaque(false);
                 }
                 break;
         }
@@ -517,6 +530,7 @@ public class Enfocado : MonoBehaviour, IRangoDeteccion
     {
         if (srLienzo != null) srLienzo.enabled = false;
         if (indicador != null) indicador.CancelarAviso();
+        if (audioEntidad != null) audioEntidad.ControlarLoopAtaque(false);
         estadoActual = Estado.Esperando;
     }
 

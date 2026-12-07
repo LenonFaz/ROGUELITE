@@ -51,6 +51,7 @@ GameObject:
   - component: {fileID: 101862781645427324}
   - component: {fileID: 4894498955636251978}
   - component: {fileID: 7742135544881897854}
+  - component: {fileID: 6832842973525510626}
   m_Layer: 3
   m_Name: Magg
   m_TagString: Untagged
@@ -189,6 +190,7 @@ MonoBehaviour:
   anguloImprecision: 11
   velocidadBala: 5
   danioBala: 1
+  audioEntidad: {fileID: 0}
   anim: {fileID: 6793208628922281850}
   sprite: {fileID: 6620765342723531653}
   aQuieta: {fileID: 7400000, guid: b78a2e96fe0b58340b8b0a490449344e, type: 2}
@@ -220,6 +222,7 @@ MonoBehaviour:
   cantidadParticulasGolpe: 12
   cantidadParticulasMuerte: 22
   fuerzaChorroSangre: 5
+  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -345,6 +348,15 @@ MonoBehaviour:
   colorAviso: {r: 0, g: 0.6509804, b: 1, a: 0.9}
   velocidadParpadeo: 14
   escalaContorno: 1.18
+  pasosParpadeo: 2
+  opacidadMinimaPaso: 0
+  acelerarAlFinal: 1
+  usarGrosorEnPixelesDelSprite: 1
+  grosorEnPixeles: 1.5
+  grosorBorde: 0.035
+  pulsoDeGrosor: 0
+  "te\xF1irSpritePrincipal": 0
+  intensidadTinteSprite: 0.25
 --- !u!114 &7742135544881897854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -359,3 +371,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
   intensidadDeformacion: 0.8
   velocidadRetorno: 16
+--- !u!114 &6832842973525510626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 694804705212856190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
+  alRecibirDanio:
+    clips:
+    - {fileID: 8300000, guid: 3040a7361f806514d978935ffa99b72f, type: 3}
+    volumen: 1.5
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alMorir:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alGolpear:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alHacerDash:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopPocaVida:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  alCargarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alLanzarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopAtaqueContinuo:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  ataquesExtra: []

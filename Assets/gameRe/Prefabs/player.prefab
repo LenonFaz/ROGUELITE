@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 1381247087919100914}
   - component: {fileID: 899174175181809361}
   - component: {fileID: 4228825645288734731}
+  - component: {fileID: 6063861039196390580}
   m_Layer: 6
   m_Name: player
   m_TagString: Player
@@ -213,6 +214,8 @@ MonoBehaviour:
   aDashDown: {fileID: 7400000, guid: 1598b6041b463684b92a2e68f143f8c4, type: 2}
   aDashUp: {fileID: 7400000, guid: a9a9f2073cfe2474387428f0982ab394, type: 2}
   aDashRight: {fileID: 7400000, guid: 647c221a1f566dc4bbdbe4f8f731f76b, type: 2}
+  audioEntidad: {fileID: 0}
+  umbralPocaVida: 1
   vida: {fileID: 0}
   empuje: {fileID: 0}
   ataque: {fileID: 0}
@@ -464,6 +467,7 @@ MonoBehaviour:
   cantidadParticulasGolpe: 14
   cantidadParticulasMuerte: 24
   fuerzaChorroSangre: 1
+  audioEntidad: {fileID: 0}
   AlRecibirDanio:
     m_PersistentCalls:
       m_Calls: []
@@ -556,3 +560,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeformacionImpacto
   intensidadDeformacion: 0.32
   velocidadRetorno: 17
+--- !u!114 &6063861039196390580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374719718505522085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeb8c2e3f342f274ea4409b3ac158213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComponenteAudioEntidad
+  alRecibirDanio:
+    clips:
+    - {fileID: 8300000, guid: bebfb6f0022c7c543a8b196f72abbb40, type: 3}
+    volumen: 0.7
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alMorir:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alGolpear:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alHacerDash:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopPocaVida:
+    clip: {fileID: 8300000, guid: f49c66d0ada03924998a8a475679a67f, type: 3}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  alCargarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  alLanzarAtaque:
+    clips: []
+    volumen: 0.9
+    pitchMin: 0.94
+    pitchMax: 1.06
+    cooldownEntreSonidos: 0.04
+  loopAtaqueContinuo:
+    clip: {fileID: 0}
+    volumen: 0.75
+    pitch: 1
+    spatialBlend: 0
+  ataquesExtra: []

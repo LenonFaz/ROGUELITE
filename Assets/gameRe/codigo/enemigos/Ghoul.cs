@@ -26,6 +26,9 @@ public class Ghoul : MonoBehaviour, IRangoDeteccion
     [SerializeField, Min(0f)] private float fuerzaEmpuje = 6f;
     [SerializeField] private LayerMask capaJugador;
 
+    [Header("Audio")]
+    [SerializeField] private ComponenteAudioEntidad audioEntidad;
+
     [Header("Animaciones")]
     [SerializeField] private Animator anim;
     [SerializeField] private SpriteRenderer sprite;
@@ -69,6 +72,7 @@ public class Ghoul : MonoBehaviour, IRangoDeteccion
         TryGetComponent(out aturdido);
         TryGetComponent(out empuje);
         if (!TryGetComponent(out indicador)) indicador = gameObject.AddComponent<IndicadorAtaque>();
+        if (!audioEntidad) TryGetComponent(out audioEntidad);
         if (!anim) TryGetComponent(out anim);
         if (!sprite) TryGetComponent(out sprite);
     }
@@ -120,6 +124,7 @@ public class Ghoul : MonoBehaviour, IRangoDeteccion
                     timerEstado = tiempoQuietoAntes;
                     dirAtaque = direccion;
                     indicador.MostrarAviso(tiempoQuietoAntes);
+                    if (audioEntidad != null) audioEntidad.ReproducirCargaAtaque();
                 }
                 break;
 
@@ -131,6 +136,7 @@ public class Ghoul : MonoBehaviour, IRangoDeteccion
                     estadoActual = Estado.Impulsando;
                     timerEstado = duracionImpulso;
                     yaGolpeoEnImpulso = false;
+                    if (audioEntidad != null) audioEntidad.ReproducirLanzamientoAtaque();
                     ChequearGolpe(dirAtaque);
                 }
                 break;
