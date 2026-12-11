@@ -112,7 +112,7 @@ public class Jugador : MonoBehaviour
 
     public void EstablecerDireccion(Vector2 nuevaDir)
     {
-        if (encadenado) return;
+        if (encadenado || MenuPausa.EstaPausado) return;
         if (nuevaDir.sqrMagnitude > 0.01f)
         {
             ultimaDir = nuevaDir.normalized;
@@ -180,13 +180,13 @@ public class Jugador : MonoBehaviour
 
     public void ForzarDashInmediato()
     {
-        if (encadenado) return;
+        if (encadenado || MenuPausa.EstaPausado) return;
         IniciarDash();
     }
 
     void OnMove(InputValue value)
     {
-        if (encadenado)
+        if (encadenado || MenuPausa.EstaPausado)
         {
             inputMov = Vector2.zero;
             return;
@@ -201,6 +201,8 @@ public class Jugador : MonoBehaviour
 
     void OnDash(InputValue value)
     {
+        if (MenuPausa.EstaPausado || Time.frameCount == MenuPausa.FrameDespausa) return;
+
         if (value.isPressed)
         {
             IntentarDashInputSystem();
@@ -209,12 +211,18 @@ public class Jugador : MonoBehaviour
 
     private void IntentarDashInputSystem()
     {
-        if (encadenado || !puedeDashear || dasheando) return;
+        if (encadenado || !puedeDashear || dasheando || MenuPausa.EstaPausado || Time.frameCount == MenuPausa.FrameDespausa) return;
         IniciarDash();
     }
 
     void Update()
     {
+        if (MenuPausa.EstaPausado)
+        {
+            LimpiarEntradasPorPausa();
+            return;
+        }
+
         if (audioEntidad != null && vida != null)
         {
             bool pocaVidaActiva = vida.VidaActual > 0 && vida.VidaActual <= umbralPocaVida;
@@ -244,18 +252,24 @@ public class Jugador : MonoBehaviour
 
     private void ChequearInputTecladoDirecto()
     {
+        if (MenuPausa.EstaPausado) return;
+
         var kb = Keyboard.current;
         var gp = Gamepad.current;
 
-        bool teclaDashPresionada = (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.leftShiftKey.wasPressedThisFrame)) ||
-                                   (gp != null && (gp.rightShoulder.wasPressedThisFrame || gp.buttonEast.wasPressedThisFrame));
+        bool bloqueadoPorDespausa = Time.frameCount == MenuPausa.FrameDespausa;
+
+        bool teclaDashPresionada = !bloqueadoPorDespausa &&
+                                   ((kb != null && (kb.spaceKey.wasPressedThisFrame || kb.leftShiftKey.wasPressedThisFrame)) ||
+                                   (gp != null && (gp.rightShoulder.wasPressedThisFrame || gp.buttonEast.wasPressedThisFrame)));
 
         if (teclaDashPresionada && puedeDashear && !dasheando && !encadenado)
         {
             IniciarDash();
         }
 
-        if (inputMov == Vector2.zero && kb != null && !dasheando && !encadenado)
+        // Solo WASD para movimiento (las flechas son exclusivamente para atacar)
+        if (kb != null && !dasheando && !encadenado)
         {
             Vector2 tecladoDir = Vector2.zero;
             if (kb.wKey.isPressed) tecladoDir.y += 1f;
@@ -266,13 +280,22 @@ public class Jugador : MonoBehaviour
             if (tecladoDir.sqrMagnitude > 0.01f)
             {
                 inputMov = tecladoDir.normalized;
-                ultimaDir = inputMov;
+                if (ataque == null || !ataque.EstaAtacando)
+                {
+                    ultimaDir = inputMov;
+                }
+            }
+            else if (gp == null || gp.leftStick.ReadValue().sqrMagnitude < 0.04f)
+            {
+                inputMov = Vector2.zero;
             }
         }
     }
 
     private void IniciarDash()
     {
+        if (MenuPausa.EstaPausado) return;
+
         dasheando = true;
         puedeDashear = false;
         tDash = durDash;
@@ -303,7 +326,7 @@ public class Jugador : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (encadenado)
+        if (MenuPausa.EstaPausado || encadenado)
         {
             SetVelocity(Vector2.zero);
             return;
@@ -488,7 +511,7 @@ public class Jugador : MonoBehaviour
 
     private void ActualizarVolteoSprite()
     {
-        if (!sprite || encadenado) return;
+        if (!sprite || encadenado || MenuPausa.EstaPausado) return;
         if (ataque != null && ataque.EstaAtacando) return;
 
         ActualizarVolteoForzado();
@@ -496,7 +519,7 @@ public class Jugador : MonoBehaviour
 
     private void ActualizarVolteoForzado()
     {
-        if (!sprite || encadenado) return;
+        if (!sprite || encadenado || MenuPausa.EstaPausado) return;
 
         Vector2 dirRef = dasheando ? dirDash : ultimaDir;
 
@@ -512,7 +535,7 @@ public class Jugador : MonoBehaviour
 
     private void ActualizarAnimaciones()
     {
-        if (!anim || encadenado) return;
+        if (!anim || encadenado || MenuPausa.EstaPausado) return;
         if (ataque != null && ataque.EstaAtacando)
         {
             animActual = string.Empty;
@@ -546,5 +569,11 @@ public class Jugador : MonoBehaviour
             anim.Play(clip.name);
             animActual = clip.name;
         }
+    }
+
+    public void LimpiarEntradasPorPausa()
+    {
+        inputMov = Vector2.zero;
+        if (rb != null) SetVelocity(Vector2.zero);
     }
 }

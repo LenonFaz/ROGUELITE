@@ -38,6 +38,7 @@ public class AtaqueJugador : MonoBehaviour
     public void EstablecerBloqueoExterno(bool bloqueado)
     {
         bloqueadoExternamente = bloqueado;
+        inputAtaque = Vector2.zero;
         if (bloqueado)
         {
             EstaAtacando = false;
@@ -45,17 +46,49 @@ public class AtaqueJugador : MonoBehaviour
         }
     }
 
+    public void LimpiarEntradasPorPausa()
+    {
+        inputAtaque = Vector2.zero;
+        EstaAtacando = false;
+        timerAtaque = 0f;
+    }
+
     void OnLook(InputValue value)
     {
+        if (bloqueadoExternamente || MenuPausa.EstaPausado || (jugador != null && jugador.EstaEncadenado))
+        {
+            inputAtaque = Vector2.zero;
+            return;
+        }
+
         inputAtaque = value.Get<Vector2>();
     }
 
     void Update()
     {
+        if (MenuPausa.EstaPausado)
+        {
+            LimpiarEntradasPorPausa();
+            return;
+        }
+
         if (bloqueadoExternamente || (jugador != null && jugador.EstaEncadenado))
         {
+            inputAtaque = Vector2.zero;
             EstaAtacando = false;
             return;
+        }
+
+        var kb = Keyboard.current;
+        var gp = Gamepad.current;
+        if (kb != null && (gp == null || gp.rightStick.ReadValue().sqrMagnitude < 0.04f))
+        {
+            Vector2 dirTeclado = Vector2.zero;
+            if (kb.upArrowKey.isPressed) dirTeclado.y += 1f;
+            if (kb.downArrowKey.isPressed) dirTeclado.y -= 1f;
+            if (kb.rightArrowKey.isPressed) dirTeclado.x += 1f;
+            if (kb.leftArrowKey.isPressed) dirTeclado.x -= 1f;
+            inputAtaque = dirTeclado;
         }
 
         timerCooldown -= Time.deltaTime;
