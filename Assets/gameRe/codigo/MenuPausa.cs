@@ -9,9 +9,8 @@ public class MenuPausa : MonoBehaviour
     public static MenuPausa Instancia { get; private set; }
     public static bool EstaPausado { get; private set; }
     public static bool DialogoActivo { get; set; }
+    public static bool EventoCadenasActivo { get; set; }
     public static int FrameDespausa { get; private set; } = -10;
-
-    private static bool pantallaCompletaInicializada;
 
     [Header("Panel Principal")]
     [SerializeField] private GameObject panelPausa;
@@ -30,10 +29,6 @@ public class MenuPausa : MonoBehaviour
     [SerializeField] private TMP_Text textoPorcentajeMusica;
     [SerializeField] private TMP_Text textoOpcionMenuPrincipal;
     [SerializeField] private TMP_Text textoOpcionCerrarJuego;
-
-    [Header("Textos de Modo de Pantalla")]
-    [SerializeField] private string etiquetaFullscreen = "Fullscreen";
-    [SerializeField] private string etiquetaWindowed = "Windowed";
 
     [Header("Indicador Visual de Selección")]
     [SerializeField] private RectTransform cursorSeleccion;
@@ -56,10 +51,17 @@ public class MenuPausa : MonoBehaviour
     [SerializeField] private AudioClip clipMoverOpcion;
     [SerializeField] private AudioClip clipConfirmarOpcion;
 
+    private static readonly string[] etiquetasPantalla = { "1080p", "2K", "Maximized Window" };
+    private static int indicePantallaActual = 0;
+    private static bool pantallaInicializada;
+
     private TMP_Text[] listaTextosOpciones;
     private int indiceSeleccionado;
     private float timerRepeticionHorizontal;
     private int frameCambioEstado;
+    private int ultimoAnchoVentana;
+    private int ultimoAltoVentana;
+    private FullScreenMode ultimoModoPantalla;
 
     void Awake()
     {
@@ -71,13 +73,15 @@ public class MenuPausa : MonoBehaviour
         Instancia = this;
         EstaPausado = false;
         DialogoActivo = false;
+        EventoCadenasActivo = false;
         FrameDespausa = -10;
         Time.timeScale = 1f;
 
-        if (!pantallaCompletaInicializada)
+        if (!pantallaInicializada)
         {
-            AplicarModoPantalla(true);
-            pantallaCompletaInicializada = true;
+            indicePantallaActual = 0;
+            AplicarModoPantalla(indicePantallaActual);
+            pantallaInicializada = true;
         }
 
         if (fuenteMusicaEscena != null)
@@ -133,9 +137,11 @@ public class MenuPausa : MonoBehaviour
         }
     }
 
-    private bool HayAlgunDialogoActivo()
+    private bool PausaBloqueada()
     {
-        if (DialogoActivo) return true;
+        if (DialogoActivo || EventoCadenasActivo) return true;
+
+        if (Jugador.Instancia != null && Jugador.Instancia.EstaEncadenado) return true;
 
         if (panelesDialogoUI != null)
         {
@@ -162,7 +168,7 @@ public class MenuPausa : MonoBehaviour
 
         if (!EstaPausado)
         {
-            if (HayAlgunDialogoActivo()) return;
+            if (PausaBloqueada()) return;
 
             if (presionoEnter)
             {
@@ -170,6 +176,8 @@ public class MenuPausa : MonoBehaviour
             }
             return;
         }
+
+        VerificarCambioExternoVentana();
 
         if (presionoEnter || kb.escapeKey.wasPressedThisFrame)
         {
@@ -188,10 +196,13 @@ public class MenuPausa : MonoBehaviour
 
         if (indiceSeleccionado == 1)
         {
-            if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ||
-                kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
+            if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
             {
-                AlternarModoPantalla();
+                CambiarModoPantalla(-1);
+            }
+            else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
+            {
+                CambiarModoPantalla(1);
             }
         }
         else if (indiceSeleccionado == 2 || indiceSeleccionado == 3)
@@ -202,6 +213,31 @@ public class MenuPausa : MonoBehaviour
         if (kb.spaceKey.wasPressedThisFrame)
         {
             EjecutarOpcionActual();
+        }
+    }
+
+    private void VerificarCambioExternoVentana()
+    {
+        if (Screen.width != ultimoAnchoVentana || Screen.height != ultimoAltoVentana || Screen.fullScreenMode != ultimoModoPantalla)
+        {
+            ultimoAnchoVentana = Screen.width;
+            ultimoAltoVentana = Screen.height;
+            ultimoModoPantalla = Screen.fullScreenMode;
+
+            if (EstaVentanaMaximizada())
+            {
+                indicePantallaActual = 2;
+            }
+            else if (Mathf.Abs(Screen.width - 2560) <= 16 && Mathf.Abs(Screen.height - 1440) <= 16)
+            {
+                indicePantallaActual = 1;
+            }
+            else if (Mathf.Abs(Screen.width - 1920) <= 16 && Mathf.Abs(Screen.height - 1080) <= 16)
+            {
+                indicePantallaActual = 0;
+            }
+
+            ActualizarTextoModoPantalla();
         }
     }
 
@@ -272,7 +308,7 @@ public class MenuPausa : MonoBehaviour
                 Reanudar();
                 break;
             case 1:
-                AlternarModoPantalla();
+                CambiarModoPantalla(1);
                 break;
             case 2:
             case 3:
@@ -288,35 +324,62 @@ public class MenuPausa : MonoBehaviour
         }
     }
 
-    private void AlternarModoPantalla()
+    private void CambiarModoPantalla(int direccion)
     {
-        AplicarModoPantalla(!Screen.fullScreen);
+        int total = etiquetasPantalla.Length;
+        indicePantallaActual = (indicePantallaActual + direccion + total) % total;
+
+        AplicarModoPantalla(indicePantallaActual);
         if (clipMoverOpcion != null) Sonido.Tocar(clipMoverOpcion, 0.7f, 1f, 1f, 0f);
     }
 
-    private void AplicarModoPantalla(bool fullscreen)
+    private void AplicarModoPantalla(int indice)
     {
-        if (fullscreen)
+        switch (indice)
         {
-            Resolution nativa = Screen.currentResolution;
-            Screen.SetResolution(nativa.width, nativa.height, FullScreenMode.FullScreenWindow);
-        }
-        else
-        {
-            int anchoVentana = Mathf.Max(640, Mathf.RoundToInt(Display.main.systemWidth * 0.75f));
-            int altoVentana = Mathf.Max(360, Mathf.RoundToInt(Display.main.systemHeight * 0.75f));
-            Screen.SetResolution(anchoVentana, altoVentana, FullScreenMode.Windowed);
+            case 0: // 1080p
+                Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
+                ultimoAnchoVentana = 1920;
+                ultimoAltoVentana = 1080;
+                ultimoModoPantalla = FullScreenMode.Windowed;
+                break;
+
+            case 1: // 2K
+                Screen.SetResolution(2560, 1440, FullScreenMode.Windowed);
+                ultimoAnchoVentana = 2560;
+                ultimoAltoVentana = 1440;
+                ultimoModoPantalla = FullScreenMode.Windowed;
+                break;
+
+            case 2: // Maximized Window
+                Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.MaximizedWindow);
+                ultimoAnchoVentana = Display.main.systemWidth;
+                ultimoAltoVentana = Display.main.systemHeight;
+                ultimoModoPantalla = FullScreenMode.MaximizedWindow;
+                break;
         }
 
         ActualizarTextoModoPantalla();
     }
 
+    private bool EstaVentanaMaximizada()
+    {
+        if (Screen.fullScreenMode == FullScreenMode.MaximizedWindow || Screen.fullScreen)
+        {
+            return true;
+        }
+
+        if (indicePantallaActual != 2) return false;
+
+        int anchoPantalla = Display.main.systemWidth;
+        int altoPantalla = Display.main.systemHeight;
+        return Screen.width >= anchoPantalla - 30 && Screen.height >= altoPantalla - 110;
+    }
+
     private void ActualizarTextoModoPantalla()
     {
-        if (textoOpcionPantalla != null)
-        {
-            textoOpcionPantalla.text = Screen.fullScreen ? etiquetaFullscreen : etiquetaWindowed;
-        }
+        if (textoOpcionPantalla == null) return;
+        textoOpcionPantalla.text = etiquetasPantalla[Mathf.Clamp(indicePantallaActual, 0, etiquetasPantalla.Length - 1)];
     }
 
     private void ActualizarVisualSeleccion()
@@ -341,7 +404,7 @@ public class MenuPausa : MonoBehaviour
 
     public void Pausar()
     {
-        if (EstaPausado || HayAlgunDialogoActivo()) return;
+        if (EstaPausado || PausaBloqueada()) return;
 
         EstaPausado = true;
         frameCambioEstado = Time.frameCount;
@@ -350,7 +413,11 @@ public class MenuPausa : MonoBehaviour
         BloquearJugador(true);
 
         indiceSeleccionado = 0;
+        ultimoAnchoVentana = Screen.width;
+        ultimoAltoVentana = Screen.height;
+        ultimoModoPantalla = Screen.fullScreenMode;
         ActualizarTextoModoPantalla();
+
         if (panelPausa != null) panelPausa.SetActive(true);
         ActualizarVisualSeleccion();
 
@@ -409,6 +476,7 @@ public class MenuPausa : MonoBehaviour
     {
         EstaPausado = false;
         DialogoActivo = false;
+        EventoCadenasActivo = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(nombreEscenaMenuPrincipal);
     }
@@ -417,6 +485,7 @@ public class MenuPausa : MonoBehaviour
     {
         EstaPausado = false;
         DialogoActivo = false;
+        EventoCadenasActivo = false;
         Time.timeScale = 1f;
         Application.Quit();
 
@@ -431,6 +500,7 @@ public class MenuPausa : MonoBehaviour
         {
             EstaPausado = false;
             DialogoActivo = false;
+            EventoCadenasActivo = false;
             Time.timeScale = 1f;
             Instancia = null;
         }

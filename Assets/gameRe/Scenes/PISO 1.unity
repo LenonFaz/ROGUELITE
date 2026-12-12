@@ -1599,9 +1599,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 659926375}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -260.75034, y: 602.2505}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -278.26224, y: -207.74951}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &265109112
@@ -123308,7 +123308,7 @@ MonoBehaviour:
     timerLatigazo: 0
   - nombre: 1. Mov Abajo (S)
     puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: -3.44, y: -2.2}
+    offsetAnclajePorDefecto: {x: -0.6, y: -3.83}
     offsetEnJugador: {x: -0.04, y: -0.2}
     nodosActuales: []
     nodosPrevios: []
@@ -123348,7 +123348,7 @@ MonoBehaviour:
     timerLatigazo: 0
   - nombre: 5. Atk Abajo (Flecha Abajo)
     puntoAnclajeEscena: {fileID: 0}
-    offsetAnclajePorDefecto: {x: 3.57, y: -2.12}
+    offsetAnclajePorDefecto: {x: 0.78, y: -3.82}
     offsetEnJugador: {x: 0.09, y: -0.16}
     nodosActuales: []
     nodosPrevios: []
@@ -159779,8 +159779,9 @@ MonoBehaviour:
   textoPorcentajeMusica: {fileID: 63765183}
   textoOpcionMenuPrincipal: {fileID: 366516876}
   textoOpcionCerrarJuego: {fileID: 584342005}
-  etiquetaFullscreen: Fullscreen
-  etiquetaWindowed: Windowed
+  anchoBase1x: 960
+  altoBase1x: 540
+  etiquetaMaximizado: Maximizado
   cursorSeleccion: {fileID: 0}
   offsetCursor: {x: -24, y: 0}
   colorSeleccionado: {r: 1, g: 0, b: 0.21773195, a: 1}
